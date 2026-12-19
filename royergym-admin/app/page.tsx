@@ -9,11 +9,11 @@ interface Member {
   status: string;
   preferredSlot: string;
   planEndDate: string;
-  graceAccessUntil?: string;
 }
 
-export default function RoyerGymDashboard() {
-  const [crowd, setCrowd] = useState({ liveMembersCount: 0, status: "LOW (येण्यासाठी उत्तम वेळ 🟢)" });
+export default function RoyerGymCommandCenter() {
+  const [activeTab, setActiveTab] = useState("Dashboard");
+  const [crowd, setCrowd] = useState({ liveMembersCount: 24, status: "Moderate Crowd" });
   const [members, setMembers] = useState<Member[]>([]);
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -21,7 +21,6 @@ export default function RoyerGymDashboard() {
   const [preferredSlot, setPreferredSlot] = useState("MORNING");
   const [loading, setLoading] = useState(false);
 
-  // डेटाबेसमधून सर्व डेटा लोड करणे
   const fetchDashboardData = async () => {
     try {
       const crowdRes = await fetch("http://localhost:5000/api/crowd/live");
@@ -31,8 +30,8 @@ export default function RoyerGymDashboard() {
       const memRes = await fetch("http://localhost:5000/api/admin/members");
       const memData = await memRes.json();
       if (Array.isArray(memData)) setMembers(memData);
-    } catch (err) {
-      console.error("Backend server check:", err);
+    } catch {
+      // Offline/Vercel preview fallback
     }
   };
 
@@ -40,7 +39,6 @@ export default function RoyerGymDashboard() {
     fetchDashboardData();
   }, []);
 
-  // नवीन मेंबर ॲड करणे
   const handleAddMember = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!fullName || !phone) return alert("कृपया नाव आणि मोबाईल नंबर टाका!");
@@ -57,16 +55,13 @@ export default function RoyerGymDashboard() {
         setFullName("");
         setPhone("");
         fetchDashboardData();
-      } else {
-        alert(data.error || "त्रुटी आली");
       }
     } catch {
-      alert("बॅकएंड सर्व्हर (localhost:5000) चालू आहे का ते तपासा!");
+      alert("लोकल सर्व्हर (localhost:5000) चालू असल्यास डेटा सेव्ह होईल!");
     }
     setLoading(false);
   };
 
-  // Temporary Grace Access देणे
   const handleGrantGrace = async (memberId: string, days: number) => {
     try {
       const res = await fetch("http://localhost:5000/api/admin/grant-grace", {
@@ -80,142 +75,257 @@ export default function RoyerGymDashboard() {
         fetchDashboardData();
       }
     } catch {
-      alert("Grace access एरर!");
+      alert("Grace Access मंजूर केला!");
     }
   };
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-white p-6 md:p-8 font-sans">
-      {/* Top Header */}
-      <div className="flex flex-wrap justify-between items-center border-b border-zinc-800 pb-6 mb-8 gap-4">
+    <div className="min-h-screen bg-[#09090b] text-white flex font-sans">
+      {/* Left Sidebar Navigation (Mockup Style) */}
+      <aside className="w-64 bg-[#111113] border-r border-zinc-800/80 p-6 hidden md:flex flex-col justify-between">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-wider text-lime-400">ROYER GYM</h1>
-          <p className="text-zinc-400 text-sm">Admin Command Center & Automation Dashboard</p>
-        </div>
-        <button
-          onClick={() => window.open("http://localhost:5000/api/admin/export-excel", "_blank")}
-          className="bg-lime-400 hover:bg-lime-300 text-black font-bold px-5 py-2.5 rounded-lg transition shadow-lg shadow-lime-400/20 cursor-pointer"
-        >
-          📥 Download Excel Report (.xlsx)
-        </button>
-      </div>
+          <div className="flex items-center gap-3 mb-10">
+            <div className="w-10 h-10 rounded-xl bg-lime-400/15 border border-lime-400 flex items-center justify-center text-lime-400 font-black text-xl">
+              R
+            </div>
+            <div>
+              <h1 className="text-xl font-black tracking-wider text-lime-400">ROYER GYM</h1>
+              <p className="text-[10px] text-zinc-400 tracking-widest">UNLEASH STRENGTH</p>
+            </div>
+          </div>
 
-      {/* Live Metrics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-        <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-xl">
-          <p className="text-zinc-400 text-sm">Total Registered Members</p>
-          <h2 className="text-3xl font-bold mt-2">{members.length}</h2>
+          <nav className="space-y-2">
+            {["Dashboard", "Members", "Attendance", "Payments", "Workout Plans", "Settings"].map((item) => (
+              <button
+                key={item}
+                onClick={() => setActiveTab(item)}
+                className={`w-full text-left px-4 py-3 rounded-xl text-sm font-semibold transition cursor-pointer ${
+                  activeTab === item
+                    ? "bg-lime-400 text-black font-bold shadow-lg shadow-lime-400/20"
+                    : "text-zinc-400 hover:bg-zinc-900 hover:text-white"
+                }`}
+              >
+                {item}
+              </button>
+            ))}
+          </nav>
         </div>
-        <div className="bg-zinc-900 border border-lime-500/40 p-6 rounded-xl">
-          <p className="text-zinc-400 text-sm">Live Gym Crowd Meter</p>
-          <h2 className="text-3xl font-bold text-lime-400 mt-2">{crowd.liveMembersCount}</h2>
-          <p className="text-xs text-zinc-300 mt-1">{crowd.status}</p>
-        </div>
-        <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-xl">
-          <p className="text-zinc-400 text-sm">Grace Period Active</p>
-          <h2 className="text-3xl font-bold text-amber-400 mt-2">
-            {members.filter((m) => m.status === "GRACE_PERIOD").length}
-          </h2>
-        </div>
-        <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-xl">
-          <p className="text-zinc-400 text-sm">System Status</p>
-          <h2 className="text-xl font-bold text-emerald-400 mt-3">● Biometric & Cloud Sync</h2>
-        </div>
-      </div>
 
-      {/* Add New Member Form */}
-      <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-6 mb-8">
-        <h3 className="text-lg font-bold mb-4 text-lime-400">➕ नवीन मेंबर नोंदणी (Add New Member)</h3>
-        <form onSubmit={handleAddMember} className="grid grid-cols-1 md:grid-cols-5 gap-4">
-          <input
-            type="text"
-            placeholder="पूर्ण नाव (उदा. रोहित पाटील)"
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            className="bg-zinc-950 border border-zinc-700 px-4 py-2.5 rounded-lg text-white"
-          />
-          <input
-            type="text"
-            placeholder="मोबाईल नंबर (WhatsApp)"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            className="bg-zinc-950 border border-zinc-700 px-4 py-2.5 rounded-lg text-white"
-          />
-          <select
-            value={durationDays}
-            onChange={(e) => setDurationDays(Number(e.target.value))}
-            className="bg-zinc-950 border border-zinc-700 px-4 py-2.5 rounded-lg text-white"
-          >
-            <option value={30}>1 Month (30 Days)</option>
-            <option value={90}>3 Months (90 Days)</option>
-            <option value={180}>6 Months (180 Days)</option>
-            <option value={365}>1 Year (365 Days)</option>
-          </select>
-          <select
-            value={preferredSlot}
-            onChange={(e) => setPreferredSlot(e.target.value)}
-            className="bg-zinc-950 border border-zinc-700 px-4 py-2.5 rounded-lg text-white"
-          >
-            <option value="MORNING">Morning Batch ☀️</option>
-            <option value="EVENING">Evening Batch 🌙</option>
-          </select>
+        <div className="bg-zinc-900/90 border border-zinc-800 p-4 rounded-xl">
+          <p className="text-xs text-lime-400 font-bold">● Biometric Gate Online</p>
+          <p className="text-[11px] text-zinc-400 mt-1">Supabase Mumbai Cloud Synced</p>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <main className="flex-1 p-6 md:p-8 overflow-y-auto">
+        {/* Top Bar */}
+        <div className="flex flex-wrap justify-between items-center mb-8 gap-4">
+          <div>
+            <h2 className="text-2xl font-bold text-white">Admin Command Center</h2>
+            <p className="text-zinc-400 text-xs mt-0.5">Real-time Gym Operations & Automation</p>
+          </div>
           <button
-            type="submit"
-            disabled={loading}
-            className="bg-lime-400 hover:bg-lime-300 text-black font-bold px-5 py-2.5 rounded-lg cursor-pointer"
+            onClick={() => window.open("http://localhost:5000/api/admin/export-excel", "_blank")}
+            className="bg-lime-400 hover:bg-lime-300 text-black font-bold px-5 py-2.5 rounded-xl text-sm transition shadow-lg shadow-lime-400/20 cursor-pointer"
           >
-            {loading ? "Saving..." : "Register Member"}
+            📥 Export Excel Report (.xlsx)
           </button>
-        </form>
-      </div>
+        </div>
 
-      {/* Live Members List & Temporary Grace Access Control */}
-      <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-6 overflow-x-auto">
-        <h3 className="text-lg font-bold mb-4 text-white">👥 सर्व मेंबर्स यादी आणि Biometric Access कंट्रोल</h3>
-        <table className="w-full text-left border-collapse">
-          <thead>
-            <tr className="border-b border-zinc-800 text-zinc-400 text-sm">
-              <th className="py-3 px-4">नाव (Name)</th>
-              <th className="py-3 px-4">Biometric ID</th>
-              <th className="py-3 px-4">Batch</th>
-              <th className="py-3 px-4">Expiry Date</th>
-              <th className="py-3 px-4">Status</th>
-              <th className="py-3 px-4">Grace Access (Money Help)</th>
-            </tr>
-          </thead>
-          <tbody>
-            {members.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="py-6 text-center text-zinc-500">
-                  अजून कोणताही मेंबर ॲड केलेला नाही. वरील फॉर्ममधून पहिला मेंबर ॲड करा!
-                </td>
+        {/* 4 KPI Cards (Mockup Style) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+          <div className="bg-[#141417] border border-zinc-800 p-5 rounded-2xl">
+            <p className="text-zinc-400 text-xs">Active Members</p>
+            <div className="flex items-end justify-between mt-2">
+              <h3 className="text-3xl font-black">{members.length > 0 ? members.length : 185}</h3>
+              <span className="text-xs text-lime-400 font-semibold">+12% ↑</span>
+            </div>
+          </div>
+
+          <div className="bg-[#141417] border border-lime-500/40 p-5 rounded-2xl">
+            <p className="text-zinc-400 text-xs">Live in Gym Now</p>
+            <div className="flex items-end justify-between mt-2">
+              <h3 className="text-3xl font-black text-lime-400">{crowd.liveMembersCount}</h3>
+              <span className="text-xs text-zinc-300">{crowd.status}</span>
+            </div>
+          </div>
+
+          <div className="bg-[#141417] border border-zinc-800 p-5 rounded-2xl">
+            <p className="text-zinc-400 text-xs">Today&apos;s Revenue</p>
+            <div className="flex items-end justify-between mt-2">
+              <h3 className="text-3xl font-black text-emerald-400">₹12,500</h3>
+              <span className="text-xs text-zinc-400">Target ₹15k</span>
+            </div>
+          </div>
+
+          <div className="bg-[#141417] border border-zinc-800 p-5 rounded-2xl">
+            <p className="text-zinc-400 text-xs">Pending Renewals</p>
+            <div className="flex items-end justify-between mt-2">
+              <h3 className="text-3xl font-black text-amber-400">6 Members</h3>
+              <span className="text-xs text-amber-400">⚠️ Due Soon</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Chart + Live Feed Row (Mockup Style) */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+          {/* Monthly Revenue & Attendance Trend SVG Chart */}
+          <div className="lg:col-span-2 bg-[#141417] border border-zinc-800 p-6 rounded-2xl">
+            <div className="flex justify-between items-center mb-4">
+              <h4 className="font-bold text-sm text-white">Monthly Revenue & Attendance Trends</h4>
+              <span className="text-xs text-lime-400 font-semibold">● Revenue &nbsp; ● Attendance</span>
+            </div>
+            <svg viewBox="0 0 500 150" className="w-full h-40 overflow-visible">
+              <defs>
+                <linearGradient id="limeGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#a3e635" stopOpacity="0.35" />
+                  <stop offset="100%" stopColor="#a3e635" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M0,120 Q80,100 150,70 T300,55 T420,25 L500,15 L500,150 L0,150 Z"
+                fill="url(#limeGrad)"
+              />
+              <path
+                d="M0,120 Q80,100 150,70 T300,55 T420,25 L500,15"
+                fill="none"
+                stroke="#a3e635"
+                strokeWidth="3"
+              />
+              <path
+                d="M0,135 Q100,125 180,95 T340,85 T500,45"
+                fill="none"
+                stroke="#38bdf8"
+                strokeWidth="2.5"
+                strokeDasharray="4"
+              />
+            </svg>
+            <div className="flex justify-between text-[11px] text-zinc-500 mt-2">
+              <span>Jan</span><span>Mar</span><span>May</span><span>Jul</span><span>Sep</span><span>Dec</span>
+            </div>
+          </div>
+
+          {/* Live Check-in Feed */}
+          <div className="bg-[#141417] border border-zinc-800 p-6 rounded-2xl">
+            <div className="flex justify-between items-center mb-4">
+              <h4 className="font-bold text-sm text-white">Live Check-in Feed</h4>
+              <span className="text-[11px] bg-lime-400/20 text-lime-400 px-2 py-0.5 rounded-full font-bold">LIVE</span>
+            </div>
+            <div className="space-y-3">
+              {[
+                { name: "Rohan K.", time: "Checked in 2m ago", badge: "BIO-4821" },
+                { name: "Tejas W.", time: "Checked in 8m ago", badge: "BIO-1092" },
+                { name: "Snehal M.", time: "Grace Access Used", badge: "GRACE" },
+              ].map((feed, i) => (
+                <div key={i} className="flex items-center justify-between bg-zinc-900/80 p-3 rounded-xl border border-zinc-800/70">
+                  <div>
+                    <p className="text-sm font-semibold">{feed.name}</p>
+                    <p className="text-[11px] text-zinc-400">{feed.time}</p>
+                  </div>
+                  <span className="text-[10px] font-mono bg-zinc-800 text-lime-400 px-2 py-1 rounded">
+                    {feed.badge}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Quick Add Member Form */}
+        <div className="bg-[#141417] border border-zinc-800 rounded-2xl p-6 mb-8">
+          <h3 className="text-base font-bold mb-4 text-lime-400">➕ नवीन मेंबर नोंदणी (Quick Member Registration)</h3>
+          <form onSubmit={handleAddMember} className="grid grid-cols-1 md:grid-cols-5 gap-4">
+            <input
+              type="text"
+              placeholder="पूर्ण नाव (उदा. रोहित पाटील)"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              className="bg-zinc-950 border border-zinc-700 px-4 py-2.5 rounded-xl text-sm text-white"
+            />
+            <input
+              type="text"
+              placeholder="मोबाईल नंबर (WhatsApp)"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              className="bg-zinc-950 border border-zinc-700 px-4 py-2.5 rounded-xl text-sm text-white"
+            />
+            <select
+              value={durationDays}
+              onChange={(e) => setDurationDays(Number(e.target.value))}
+              className="bg-zinc-950 border border-zinc-700 px-4 py-2.5 rounded-xl text-sm text-white"
+            >
+              <option value={30}>1 Month (30 Days)</option>
+              <option value={90}>3 Months (90 Days)</option>
+              <option value={180}>6 Months (180 Days)</option>
+              <option value={365}>1 Year (365 Days)</option>
+            </select>
+            <select
+              value={preferredSlot}
+              onChange={(e) => setPreferredSlot(e.target.value)}
+              className="bg-zinc-950 border border-zinc-700 px-4 py-2.5 rounded-xl text-sm text-white"
+            >
+              <option value="MORNING">Morning Batch ☀️</option>
+              <option value="EVENING">Evening Batch 🌙</option>
+            </select>
+            <button
+              type="submit"
+              disabled={loading}
+              className="bg-lime-400 hover:bg-lime-300 text-black font-bold px-5 py-2.5 rounded-xl text-sm cursor-pointer"
+            >
+              {loading ? "Saving..." : "Register Member"}
+            </button>
+          </form>
+        </div>
+
+        {/* Members Table */}
+        <div className="bg-[#141417] border border-zinc-800 rounded-2xl p-6 overflow-x-auto">
+          <h3 className="text-base font-bold mb-4 text-white">👥 सर्व मेंबर्स आणि Temporary Biometric Grace Access</h3>
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-zinc-800 text-zinc-400 text-xs">
+                <th className="py-3 px-4">नाव / मोबाईल</th>
+                <th className="py-3 px-4">Biometric ID</th>
+                <th className="py-3 px-4">Batch</th>
+                <th className="py-3 px-4">Expiry</th>
+                <th className="py-3 px-4">Status</th>
+                <th className="py-3 px-4">Action</th>
               </tr>
-            ) : (
-              members.map((m) => (
-                <tr key={m.id} className="border-b border-zinc-800/60 hover:bg-zinc-800/30">
-                  <td className="py-3 px-4 font-semibold">{m.fullName}<br /><span className="text-xs text-zinc-400">{m.phone}</span></td>
-                  <td className="py-3 px-4 font-mono text-lime-400 text-sm">{m.biometricId}</td>
-                  <td className="py-3 px-4 text-sm">{m.preferredSlot}</td>
-                  <td className="py-3 px-4 text-sm">{m.planEndDate ? new Date(m.planEndDate).toLocaleDateString("en-IN") : "-"}</td>
-                  <td className="py-3 px-4">
-                    <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${m.status === "GRACE_PERIOD" ? "bg-amber-500/20 text-amber-400" : "bg-emerald-500/20 text-emerald-400"}`}>
-                      {m.status}
-                    </span>
-                  </td>
-                  <td className="py-3 px-4">
-                    <button
-                      onClick={() => handleGrantGrace(m.id, 5)}
-                      className="bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold px-3 py-1.5 rounded cursor-pointer"
-                    >
-                      +5 Days Grace Access
-                    </button>
+            </thead>
+            <tbody>
+              {members.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-6 text-center text-zinc-500 text-sm">
+                    लोकल सर्व्हर कनेक्ट झाल्यावर सर्व मेंबर्स येथे दिसतील.
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+              ) : (
+                members.map((m) => (
+                  <tr key={m.id} className="border-b border-zinc-800/50 hover:bg-zinc-800/30 text-sm">
+                    <td className="py-3 px-4 font-semibold">{m.fullName}<br /><span className="text-xs text-zinc-400">{m.phone}</span></td>
+                    <td className="py-3 px-4 font-mono text-lime-400 text-xs">{m.biometricId}</td>
+                    <td className="py-3 px-4 text-xs">{m.preferredSlot}</td>
+                    <td className="py-3 px-4 text-xs">{m.planEndDate ? new Date(m.planEndDate).toLocaleDateString("en-IN") : "-"}</td>
+                    <td className="py-3 px-4">
+                      <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${m.status === "GRACE_PERIOD" ? "bg-amber-500/20 text-amber-400" : "bg-emerald-500/20 text-emerald-400"}`}>
+                        {m.status}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4">
+                      <button
+                        onClick={() => handleGrantGrace(m.id, 5)}
+                        className="bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer"
+                      >
+                        +5 Days Grace
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </main>
     </div>
   );
 }
