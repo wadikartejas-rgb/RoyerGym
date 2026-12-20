@@ -1,16 +1,18 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { StyleSheet, Text, View, ScrollView, TouchableOpacity, StatusBar, Alert, Linking, Platform, Animated } from 'react-native';
 import * as Speech from 'expo-speech';
-import Svg, { Circle, Line, Rect, G, Defs, LinearGradient, Stop, Path, Ellipse } from 'react-native-svg';
+import Svg, { Circle, Line, Rect, G, Defs, LinearGradient, Stop, Path, Ellipse, RadialGradient } from 'react-native-svg';
 
-const RIGGED_EXERCISES = [
+const TRENDING_EXERCISES = [
   {
     id: 'bench-press',
-    muscleTitle: 'Chest (Pectorals)',
+    muscleTitle: 'Chest',
+    subMuscle: 'Pectorals & Delts',
     exerciseName: 'Flat Barbell Bench Press',
-    angle: '45° Elbow Angle • Mid-Chest',
+    angle: '45° Elbow Tuck',
     setsReps: '4 Sets × 12 Reps',
     rigType: 'bench',
+    accent: '#a3e635',
     briefTips: [
       '• Posture: पाठ बेंचवर घट्ट ठेवा, छाती वर उचला.',
       '• Movement: बार छातीच्या मध्यभागी आणून वर ढकला.',
@@ -20,11 +22,13 @@ const RIGGED_EXERCISES = [
   },
   {
     id: 'bicep-curl',
-    muscleTitle: 'Biceps & Arms',
+    muscleTitle: 'Biceps',
+    subMuscle: 'Brachialis & Forearms',
     exerciseName: 'Dumbbell Bicep Curls',
-    angle: '90° Elbow Lock • Strict Form',
+    angle: '90° Strict Lock',
     setsReps: '4 Sets × 12 Reps',
     rigType: 'curl',
+    accent: '#38bdf8',
     briefTips: [
       '• Posture: खांदे स्थिर ठेवा, कंबर हलवू नका.',
       '• Movement: कोपरातून डंबेल्स खांद्यापर्यंत वर आणा.',
@@ -34,11 +38,13 @@ const RIGGED_EXERCISES = [
   },
   {
     id: 'squats',
-    muscleTitle: 'Legs & Glutes',
+    muscleTitle: 'Legs',
+    subMuscle: 'Quads & Glutes',
     exerciseName: 'Barbell Back Squats',
-    angle: '90° Parallel Depth • Back Straight',
+    angle: '90° Parallel Depth',
     setsReps: '4 Sets × 10 Reps',
     rigType: 'squat',
+    accent: '#f97316',
     briefTips: [
       '• Posture: पाठ सरळ ठेवा, नजर समोर ठेवा.',
       '• Movement: खुर्चीवर बसल्याप्रमाणे ९० अंश खाली बसा.',
@@ -49,10 +55,12 @@ const RIGGED_EXERCISES = [
   {
     id: 'abs-core',
     muscleTitle: 'Core & Abs',
+    subMuscle: 'Six-Pack Rectus',
     exerciseName: 'Abdominal Crunches',
-    angle: '35° Torso Lift • Controlled',
+    angle: '35° Controlled Lift',
     setsReps: '3 Sets × 20 Reps',
     rigType: 'crunch',
+    accent: '#d946ef',
     briefTips: [
       '• Posture: गुडघे वाकवून पाय जमिनीवर ठेवा.',
       '• Movement: मानेला हिसका न देता खांदे वर उचला.',
@@ -62,199 +70,217 @@ const RIGGED_EXERCISES = [
   }
 ];
 
-// Articulated 3D-Shaded Rigged Character Component (Guaranteed Offline/Online Render)
-function Rigged3DCharacter({ rigType }: { rigType: string }) {
+// Trending Fitness App Style: Volumetric Cyber-Athlete 3D Character with Hologram Grid & Live Rep Counter
+function Trending3DAthlete({ rigType, accent }: { rigType: string; accent: string }) {
   const anim = useRef(new Animated.Value(0)).current;
   const [p, setP] = useState(0);
+  const [repCount, setRepCount] = useState(1);
 
   useEffect(() => {
     anim.setValue(0);
+    setRepCount(1);
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(anim, { toValue: 1, duration: 1100, useNativeDriver: false }),
-        Animated.timing(anim, { toValue: 0, duration: 1100, useNativeDriver: false }),
+        Animated.timing(anim, { toValue: 1, duration: 1000, useNativeDriver: false }),
+        Animated.timing(anim, { toValue: 0, duration: 1000, useNativeDriver: false }),
       ])
     );
     loop.start();
-    const id = anim.addListener(({ value }) => setP(value));
+    const id = anim.addListener(({ value }) => {
+      setP(value);
+      if (value > 0.98) {
+        setRepCount((r) => (r >= 12 ? 1 : r + 1));
+      }
+    });
     return () => {
       loop.stop();
       anim.removeListener(id);
     };
   }, [rigType]);
 
-  // Inverse Kinematics Joint Calculations for Realistic Rigged Movement
-  const muscleGlow = 0.45 + p * 0.55;
-  const benchBarY = 92 - p * 44;
-  const benchElbowX = 114 - p * 10;
-  const benchElbowY = 104 - p * 26;
-
-  const squatDrop = rigType === 'squat' ? p * 34 : 0;
-  const curlAngle = p * 38;
-  const crunchLift = p * 26;
+  const glowIntensity = 0.4 + p * 0.6;
+  const benchBarY = 76 - p * 36;
+  const squatDrop = rigType === 'squat' ? p * 30 : 0;
+  const curlLift = rigType === 'curl' ? p * 36 : 0;
+  const crunchLift = p * 22;
 
   return (
-    <Svg height="195" width="275" viewBox="0 0 280 200">
-      <Defs>
-        <LinearGradient id="skin3D" x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0%" stopColor="#f4f4f5" />
-          <Stop offset="50%" stopColor="#a1a1aa" />
-          <Stop offset="100%" stopColor="#3f3f46" />
-        </LinearGradient>
-        <LinearGradient id="musclePulse" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0%" stopColor="#d946ef" />
-          <Stop offset="50%" stopColor="#f97316" />
-          <Stop offset="100%" stopColor="#dc2626" />
-        </LinearGradient>
-      </Defs>
+    <View style={styles.athleteStage}>
+      {/* Live Rep & Form Badge */}
+      <View style={styles.stageTopHud}>
+        <Text style={[styles.hudTag, { color: accent }]}>● 3D BIO-ENGINE</Text>
+        <Text style={styles.hudRep}>REP {repCount} / 12</Text>
+      </View>
 
-      {/* Studio Floor Shadow */}
-      <Ellipse cx="140" cy="186" rx="100" ry="9" fill="#09090b" />
+      <Svg height="165" width="270" viewBox="0 0 280 175">
+        <Defs>
+          {/* Futuristic Studio Spotlight */}
+          <RadialGradient id="spotGlow" cx="50%" cy="50%" r="50%">
+            <Stop offset="0%" stopColor={accent} stopOpacity="0.22" />
+            <Stop offset="100%" stopColor="#09090b" stopOpacity="0" />
+          </RadialGradient>
+          {/* Sculpted Metallic Graphite Athlete Body */}
+          <LinearGradient id="athleteArmor" x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0%" stopColor="#ffffff" />
+            <Stop offset="45%" stopColor="#94a3b8" />
+            <Stop offset="100%" stopColor="#1e293b" />
+          </LinearGradient>
+          {/* Active Glowing Muscle Fiber Gradient */}
+          <LinearGradient id="activeFiber" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0%" stopColor="#facc15" />
+            <Stop offset="50%" stopColor="#f97316" />
+            <Stop offset="100%" stopColor="#ef4444" />
+          </LinearGradient>
+        </Defs>
 
-      {/* 1. BENCH PRESS RIGGED POSTURE */}
-      {rigType === 'bench' && (
-        <G>
-          {/* Bench & Rack */}
-          <Line x1="84" y1="30" x2="84" y2="184" stroke="#3f3f46" strokeWidth="4" />
-          <Rect x="48" y="130" width="175" height="10" rx="5" fill="#27272a" />
-          <Line x1="72" y1="140" x2="72" y2="184" stroke="#27272a" strokeWidth="6" />
-          <Line x1="198" y1="140" x2="198" y2="184" stroke="#27272a" strokeWidth="6" />
+        {/* Background Spotlight & Neon Grid Floor */}
+        <Circle cx="140" cy="88" r="82" fill="url(#spotGlow)" />
+        <Ellipse cx="140" cy="162" rx="115" ry="10" fill="#18181b" stroke={accent} strokeWidth="1" strokeOpacity="0.4" />
 
-          {/* Rigged Head, Neck, Torso */}
-          <Circle cx="65" cy="116" r="12" fill="url(#skin3D)" />
-          <Rect x="79" y="112" width="88" height="18" rx="9" fill="url(#skin3D)" />
-          {/* Active Pectoral Muscle */}
-          <Ellipse cx="106" cy="111" rx="18" ry="8" fill="url(#musclePulse)" opacity={muscleGlow} />
+        {/* 1. BENCH PRESS (Sculpted Athlete on Carbon Bench) */}
+        {rigType === 'bench' && (
+          <G>
+            <Rect x="48" y="114" width="176" height="8" rx="4" fill="#27272a" />
+            <Line x1="72" y1="122" x2="72" y2="160" stroke="#27272a" strokeWidth="6" />
+            <Line x1="198" y1="122" x2="198" y2="160" stroke="#27272a" strokeWidth="6" />
 
-          {/* Rigged Hip -> Knee -> Ankle */}
-          <Line x1="164" y1="120" x2="210" y2="126" stroke="url(#skin3D)" strokeWidth="13" strokeLinecap="round" />
-          <Circle cx="210" cy="126" r="6" fill="#52525b" />
-          <Line x1="210" y1="126" x2="220" y2="182" stroke="url(#skin3D)" strokeWidth="10" strokeLinecap="round" />
+            {/* Sculpted Head with Visor */}
+            <Circle cx="64" cy="100" r="11" fill="url(#athleteArmor)" />
+            <Rect x="62" y="96" width="10" height="4" rx="2" fill={accent} />
 
-          {/* Rigged Shoulder -> Elbow -> Wrist (Mid-Chest Vertical Bar Path) */}
-          <Circle cx="102" cy="114" r="6" fill="#f97316" />
-          <Line x1="102" y1="114" x2={benchElbowX} y2={benchElbowY} stroke="url(#skin3D)" strokeWidth="9" strokeLinecap="round" />
-          <Circle cx={benchElbowX} cy={benchElbowY} r="4.5" fill="#d946ef" />
-          <Line x1={benchElbowX} y1={benchElbowY} x2="108" y2={benchBarY} stroke="url(#skin3D)" strokeWidth="8" strokeLinecap="round" />
+            {/* Muscular Torso & Glowing Pecs */}
+            <Path d="M78,96 L158,98 L156,113 L78,113 Z" fill="url(#athleteArmor)" />
+            <Ellipse cx="104" cy="96" rx="18" ry="7" fill="url(#activeFiber)" opacity={glowIntensity} />
 
-          {/* Barbell & Plate */}
-          <Line x1="78" y1={benchBarY} x2="138" y2={benchBarY} stroke="#a3e635" strokeWidth="4" />
-          <Rect x="102" y={benchBarY - 16} width="12" height="32" rx="4" fill="#18181b" stroke="#a3e635" strokeWidth="2" />
-        </G>
-      )}
+            {/* Sculpted Legs */}
+            <Path d="M156,101 L204,106 L216,158 L205,158 L195,114 L156,112 Z" fill="url(#athleteArmor)" />
 
-      {/* 2. BICEP CURLS & SQUATS RIGGED POSTURE */}
-      {(rigType === 'curl' || rigType === 'squat') && (
-        <G>
-          {/* Head & V-Taper Torso */}
-          <Circle cx="140" cy={28 + squatDrop} r="13" fill="url(#skin3D)" />
-          <Path d={`M114,${46 + squatDrop} L166,${46 + squatDrop} L156,${102 + squatDrop} L124,${102 + squatDrop} Z`} fill="url(#skin3D)" />
+            {/* Articulated Forearms & Barbell over Mid-Chest */}
+            <Line x1="102" y1="98" x2={114 - p * 8} y2={92 - p * 22} stroke="url(#athleteArmor)" strokeWidth="9" strokeLinecap="round" />
+            <Line x1={114 - p * 8} y1={92 - p * 22} x2="106" y2={benchBarY} stroke="url(#activeFiber)" strokeWidth="7" strokeLinecap="round" />
 
-          {/* Rigged Legs (Hip -> Knee -> Foot) */}
-          <Line
-            x1="130"
-            y1={102 + squatDrop}
-            x2={rigType === 'squat' ? 106 - p * 14 : 128}
-            y2="142"
-            stroke={rigType === 'squat' ? 'url(#musclePulse)' : 'url(#skin3D)'}
-            strokeWidth="14"
-            strokeLinecap="round"
-          />
-          <Line
-            x1={rigType === 'squat' ? 106 - p * 14 : 128}
-            y1="142"
-            x2="126"
-            y2="184"
-            stroke="url(#skin3D)"
-            strokeWidth="10"
-            strokeLinecap="round"
-          />
-          <Line
-            x1="150"
-            y1={102 + squatDrop}
-            x2={rigType === 'squat' ? 174 + p * 14 : 152}
-            y2="142"
-            stroke={rigType === 'squat' ? 'url(#musclePulse)' : 'url(#skin3D)'}
-            strokeWidth="14"
-            strokeLinecap="round"
-          />
-          <Line
-            x1={rigType === 'squat' ? 174 + p * 14 : 152}
-            y1="142"
-            x2="154"
-            y2="184"
-            stroke="url(#skin3D)"
-            strokeWidth="10"
-            strokeLinecap="round"
-          />
+            <Line x1="76" y1={benchBarY} x2="136" y2={benchBarY} stroke={accent} strokeWidth="4" />
+            <Rect x="100" y={benchBarY - 15} width="12" height="30" rx="4" fill="#09090b" stroke={accent} strokeWidth="2" />
+          </G>
+        )}
 
-          {/* Rigged Arms (Shoulder -> Elbow -> Wrist) */}
-          <Line
-            x1="112"
-            y1={52 + squatDrop}
-            x2="106"
-            y2={86 + squatDrop}
-            stroke={rigType === 'curl' ? 'url(#musclePulse)' : 'url(#skin3D)'}
-            strokeWidth="10"
-            strokeLinecap="round"
-          />
-          <Circle cx="106" cy={86 + squatDrop} r="4.5" fill="#d946ef" />
-          <Line
-            x1="106"
-            y1={86 + squatDrop}
-            x2="106"
-            y2={112 + squatDrop - (rigType === 'curl' ? curlAngle : 0)}
-            stroke="url(#skin3D)"
-            strokeWidth="8"
-            strokeLinecap="round"
-          />
+        {/* 2. BICEPS & SQUATS (Cyber-Athlete Front Stance) */}
+        {(rigType === 'curl' || rigType === 'squat') && (
+          <G>
+            {/* Head with Neon Athletic Visor */}
+            <Circle cx="140" cy={24 + squatDrop} r="12" fill="url(#athleteArmor)" />
+            <Rect x="131" y={21 + squatDrop} width="18" height="4" rx="2" fill={accent} />
 
-          <Line
-            x1="168"
-            y1={52 + squatDrop}
-            x2="174"
-            y2={86 + squatDrop}
-            stroke={rigType === 'curl' ? 'url(#musclePulse)' : 'url(#skin3D)'}
-            strokeWidth="10"
-            strokeLinecap="round"
-          />
-          <Circle cx="174" cy={86 + squatDrop} r="4.5" fill="#d946ef" />
-          <Line
-            x1="174"
-            y1={86 + squatDrop}
-            x2="174"
-            y2={112 + squatDrop - (rigType === 'curl' ? curlAngle : 0)}
-            stroke="url(#skin3D)"
-            strokeWidth="8"
-            strokeLinecap="round"
-          />
+            {/* Broad V-Taper Shoulders & Abs */}
+            <Path
+              d={`M110,${40 + squatDrop} L170,${40 + squatDrop} L156,${92 + squatDrop} L124,${92 + squatDrop} Z`}
+              fill="url(#athleteArmor)"
+            />
+            <Rect x="132" y={54 + squatDrop} width="16" height="28" rx="4" fill="#1e293b" opacity="0.7" />
 
-          {/* Barbell / Dumbbells */}
-          <Line
-            x1="88"
-            y1={112 + squatDrop - (rigType === 'curl' ? curlAngle : 0)}
-            x2="192"
-            y2={112 + squatDrop - (rigType === 'curl' ? curlAngle : 0)}
-            stroke="#a3e635"
-            strokeWidth="4"
-          />
-          <Rect x="82" y={100 + squatDrop - (rigType === 'curl' ? curlAngle : 0)} width="8" height="24" rx="2" fill="#18181b" stroke="#a3e635" strokeWidth="1.5" />
-          <Rect x="190" y={100 + squatDrop - (rigType === 'curl' ? curlAngle : 0)} width="8" height="24" rx="2" fill="#18181b" stroke="#a3e635" strokeWidth="1.5" />
-        </G>
-      )}
+            {/* Muscular Quads & Calves */}
+            <Line
+              x1="129"
+              y1={92 + squatDrop}
+              x2={rigType === 'squat' ? 106 - p * 14 : 126}
+              y2="128"
+              stroke={rigType === 'squat' ? 'url(#activeFiber)' : 'url(#athleteArmor)'}
+              strokeWidth="14"
+              strokeLinecap="round"
+            />
+            <Line
+              x1={rigType === 'squat' ? 106 - p * 14 : 126}
+              y1="128"
+              x2="124"
+              y2="160"
+              stroke="url(#athleteArmor)"
+              strokeWidth="10"
+              strokeLinecap="round"
+            />
+            <Line
+              x1="151"
+              y1={92 + squatDrop}
+              x2={rigType === 'squat' ? 174 + p * 14 : 154}
+              y2="128"
+              stroke={rigType === 'squat' ? 'url(#activeFiber)' : 'url(#athleteArmor)'}
+              strokeWidth="14"
+              strokeLinecap="round"
+            />
+            <Line
+              x1={rigType === 'squat' ? 174 + p * 14 : 154}
+              y1="128"
+              x2="156"
+              y2="160"
+              stroke="url(#athleteArmor)"
+              strokeWidth="10"
+              strokeLinecap="round"
+            />
 
-      {/* 3. ABDOMINAL CRUNCHES RIGGED POSTURE */}
-      {rigType === 'crunch' && (
-        <G>
-          <Rect x="45" y="176" width="190" height="7" rx="3.5" fill="#27272a" />
-          <Line x1="140" y1="168" x2="175" y2="132" stroke="url(#skin3D)" strokeWidth="13" strokeLinecap="round" />
-          <Line x1="175" y1="132" x2="205" y2="174" stroke="url(#skin3D)" strokeWidth="10" strokeLinecap="round" />
-          <Line x1={74 + p * 18} y1={164 - crunchLift} x2="140" y2="168" stroke="url(#skin3D)" strokeWidth="15" strokeLinecap="round" />
-          <Ellipse cx="112" cy={162 - p * 8} rx="16" ry="7" fill="url(#musclePulse)" opacity={muscleGlow} />
-          <Circle cx={62 + p * 18} cy={158 - crunchLift} r="11" fill="url(#skin3D)" />
-        </G>
-      )}
-    </Svg>
+            {/* Sculpted Arms & Glowing Biceps */}
+            <Line
+              x1="108"
+              y1={46 + squatDrop}
+              x2="102"
+              y2={78 + squatDrop}
+              stroke={rigType === 'curl' ? 'url(#activeFiber)' : 'url(#athleteArmor)'}
+              strokeWidth="10"
+              strokeLinecap="round"
+            />
+            <Line
+              x1="102"
+              y1={78 + squatDrop}
+              x2="102"
+              y2={102 + squatDrop - curlLift}
+              stroke="url(#athleteArmor)"
+              strokeWidth="8"
+              strokeLinecap="round"
+            />
+            <Line
+              x1="172"
+              y1={46 + squatDrop}
+              x2="178"
+              y2={78 + squatDrop}
+              stroke={rigType === 'curl' ? 'url(#activeFiber)' : 'url(#athleteArmor)'}
+              strokeWidth="10"
+              strokeLinecap="round"
+            />
+            <Line
+              x1="178"
+              y1={78 + squatDrop}
+              x2="178"
+              y2={102 + squatDrop - curlLift}
+              stroke="url(#athleteArmor)"
+              strokeWidth="8"
+              strokeLinecap="round"
+            />
+
+            {/* Neon Barbell */}
+            <Line
+              x1="84"
+              y1={102 + squatDrop - curlLift}
+              x2="196"
+              y2={102 + squatDrop - curlLift}
+              stroke={accent}
+              strokeWidth="4"
+            />
+            <Rect x="78" y={91 + squatDrop - curlLift} width="8" height="22" rx="2" fill="#09090b" stroke={accent} strokeWidth="1.5" />
+            <Rect x="194" y={91 + squatDrop - curlLift} width="8" height="22" rx="2" fill="#09090b" stroke={accent} strokeWidth="1.5" />
+          </G>
+        )}
+
+        {/* 3. CORE & ABS CRUNCHES */}
+        {rigType === 'crunch' && (
+          <G>
+            <Rect x="45" y="154" width="190" height="6" rx="3" fill="#27272a" />
+            <Line x1="140" y1="146" x2="175" y2="112" stroke="url(#athleteArmor)" strokeWidth="13" strokeLinecap="round" />
+            <Line x1="175" y1="112" x2="205" y2="152" stroke="url(#athleteArmor)" strokeWidth="10" strokeLinecap="round" />
+            <Line x1={74 + p * 18} y1={142 - crunchLift} x2="140" y2="146" stroke="url(#athleteArmor)" strokeWidth="15" strokeLinecap="round" />
+            <Ellipse cx="112" cy={140 - p * 8} rx="18" ry="7" fill="url(#activeFiber)" opacity={glowIntensity} />
+            <Circle cx={62 + p * 18} cy={136 - crunchLift} r="11" fill="url(#athleteArmor)" />
+          </G>
+        )}
+      </Svg>
+    </View>
   );
 }
 
@@ -280,7 +306,7 @@ export default function App() {
   const [checkedInToday, setCheckedInToday] = useState(false);
 
   const level = Math.floor(xp / 200);
-  const currentExercise = RIGGED_EXERCISES[selectedIdx];
+  const currentExercise = TRENDING_EXERCISES[selectedIdx];
 
   useEffect(() => {
     let interval: any = null;
@@ -347,7 +373,7 @@ export default function App() {
         <View style={styles.welcomeBottom}>
           <Text style={styles.heroTitle}>Welcome to the{'\n'}Next Level of Fitness</Text>
           <View style={styles.livePill}>
-            <Text style={styles.livePillText}>● 3D Rigged Coach &amp; In-App UPI Billing</Text>
+            <Text style={styles.livePillText}>● 3D Cyber-Athlete Coach &amp; UPI Billing</Text>
           </View>
           <TouchableOpacity style={styles.getStartedBtn} onPress={() => setStarted(true)}>
             <Text style={styles.getStartedText}>GET STARTED  &gt;</Text>
@@ -361,6 +387,7 @@ export default function App() {
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />
 
+      {/* Header */}
       <View style={styles.header}>
         <View>
           <Text style={styles.headerBrand}>ROYER GYM</Text>
@@ -372,10 +399,12 @@ export default function App() {
         </View>
       </View>
 
+      {/* ==================== TAB: AI COACH (SCROLLABLE, ZERO OVERLAP, FULL READABLE INSTRUCTIONS) ==================== */}
       {tab === 'AI Coach' ? (
-        <View style={styles.coachScreen}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.carouselRow}>
-            {RIGGED_EXERCISES.map((item, index) => {
+        <ScrollView contentContainerStyle={styles.coachScrollContent} showsVerticalScrollIndicator={false}>
+          {/* Compact Muscle Selector Pills */}
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.pillScroller}>
+            {TRENDING_EXERCISES.map((item, index) => {
               const isSelected = index === selectedIdx;
               return (
                 <TouchableOpacity
@@ -386,46 +415,48 @@ export default function App() {
                     setSelectedIdx(index);
                   }}
                   style={[
-                    styles.carouselCard,
-                    isSelected && { borderColor: '#d946ef', borderWidth: 2, backgroundColor: '#1e1b2e' },
+                    styles.musclePill,
+                    isSelected && { borderColor: item.accent, backgroundColor: '#18181b' },
                   ]}
                 >
-                  <Text style={styles.carouselIcon}>🏋️</Text>
-                  <Text style={[styles.carouselTitle, isSelected && { color: '#f0abfc' }]} numberOfLines={2}>
+                  <Text style={[styles.musclePillTitle, isSelected && { color: item.accent }]}>
                     {item.muscleTitle}
                   </Text>
+                  <Text style={styles.musclePillSub}>{item.subMuscle}</Text>
                 </TouchableOpacity>
               );
             })}
           </ScrollView>
 
-          <View style={styles.centerStage}>
-            <Text style={styles.exMainTitle}>{currentExercise.exerciseName}</Text>
-            <Text style={styles.angleHighlight}>📐 {currentExercise.angle}  •  ⏱️ {currentExercise.setsReps}</Text>
+          {/* Exercise Title & Angle */}
+          <Text style={styles.exMainTitle}>{currentExercise.exerciseName}</Text>
+          <Text style={[styles.angleHighlight, { color: currentExercise.accent }]}>
+            📐 {currentExercise.angle}  •  ⏱️ {currentExercise.setsReps}
+          </Text>
 
-            <View style={styles.lottieBox}>
-              <Rigged3DCharacter rigType={currentExercise.rigType} />
-            </View>
+          {/* Trending 3D Cyber-Athlete Animation Box */}
+          <Trending3DAthlete rigType={currentExercise.rigType} accent={currentExercise.accent} />
 
-            <View style={styles.briefTipCard}>
-              {currentExercise.briefTips.map((line, i) => (
-                <Text key={i} style={styles.briefTipLine}>{line}</Text>
-              ))}
-            </View>
+          {/* Clearly Readable 3-Bullet Instructions Card */}
+          <View style={styles.briefTipCard}>
+            <Text style={styles.guideHeader}>📋 FORM &amp; POSTURE GUIDE</Text>
+            {currentExercise.briefTips.map((line, i) => (
+              <Text key={i} style={styles.briefTipLine}>{line}</Text>
+            ))}
           </View>
 
-          <View style={styles.bottomActionArea}>
-            <TouchableOpacity
-              style={[styles.voiceStartBtn, setActive && { backgroundColor: '#22c55e' }]}
-              onPress={handleStartVoice}
-            >
-              <Text style={styles.voiceStartText}>
-                {setActive ? '🔊 AI VOICE COACH ACTIVE...' : '▶ START SET + VOICE GUIDE'}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+          {/* Full Visible Action Button */}
+          <TouchableOpacity
+            style={[styles.voiceStartBtn, { backgroundColor: setActive ? '#22c55e' : currentExercise.accent }]}
+            onPress={handleStartVoice}
+          >
+            <Text style={styles.voiceStartText}>
+              {setActive ? '🔊 AI VOICE COACH ACTIVE...' : '▶ START SET + VOICE GUIDE'}
+            </Text>
+          </TouchableOpacity>
+        </ScrollView>
       ) : (
+        /* ==================== OTHER 4 TABS ==================== */
         <ScrollView contentContainerStyle={styles.scrollBody}>
           {tab === 'Home' && (
             <>
@@ -509,6 +540,7 @@ export default function App() {
         </ScrollView>
       )}
 
+      {/* Safe Bottom Navigation Bar: [Home, Profile, AI Coach, Workout, Progress] */}
       <View style={styles.bottomNav}>
         {NAV_TABS.map((item) => {
           const isActive = tab === item.key;
@@ -562,24 +594,29 @@ const styles = StyleSheet.create({
   payNowBtn: { backgroundColor: '#ef4444', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10 },
   payNowText: { color: '#ffffff', fontWeight: '900', fontSize: 12 },
 
-  coachScreen: { flex: 1, paddingBottom: Platform.OS === 'ios' ? 98 : 80, justifyContent: 'space-between' },
-  carouselRow: { paddingHorizontal: 16, paddingVertical: 10, alignItems: 'center' },
-  carouselCard: { width: 102, height: 74, backgroundColor: '#141417', borderRadius: 16, borderWidth: 1, borderColor: '#27272a', alignItems: 'center', justifyContent: 'center', marginRight: 10, padding: 6 },
-  carouselIcon: { fontSize: 20, marginBottom: 3 },
-  carouselTitle: { color: '#a1a1aa', fontSize: 10, fontWeight: 'bold', textAlign: 'center' },
+  // Clean Scrollable AI Coach Layout (Fixes Overlap & Readability)
+  coachScrollContent: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: Platform.OS === 'ios' ? 125 : 105 },
+  pillScroller: { marginBottom: 14 },
+  musclePill: { backgroundColor: '#121215', borderWidth: 1.5, borderColor: '#27272a', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, marginRight: 10, minWidth: 110 },
+  musclePillTitle: { color: '#ffffff', fontSize: 13, fontWeight: '900' },
+  musclePillSub: { color: '#71717a', fontSize: 10, marginTop: 2 },
 
-  centerStage: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
-  exMainTitle: { color: '#ffffff', fontSize: 17, fontWeight: '900', textAlign: 'center' },
-  angleHighlight: { color: '#facc15', fontSize: 11, fontWeight: 'bold', marginTop: 3, marginBottom: 6 },
-  lottieBox: { backgroundColor: '#141417', borderRadius: 22, borderWidth: 1, borderColor: '#27272a', padding: 6, alignItems: 'center', justifyContent: 'center', marginVertical: 4 },
-  briefTipCard: { backgroundColor: '#141417', borderWidth: 1, borderColor: '#27272a', borderRadius: 14, padding: 12, width: '100%', marginTop: 6 },
-  briefTipLine: { color: '#e4e4e7', fontSize: 11.5, lineHeight: 18 },
+  exMainTitle: { color: '#ffffff', fontSize: 19, fontWeight: '900', textAlign: 'center' },
+  angleHighlight: { fontSize: 11.5, fontWeight: 'bold', textAlign: 'center', marginTop: 3, marginBottom: 10 },
 
-  bottomActionArea: { paddingHorizontal: 16, paddingTop: 4 },
-  voiceStartBtn: { backgroundColor: '#a3e635', paddingVertical: 15, borderRadius: 16, alignItems: 'center' },
-  voiceStartText: { color: '#000000', fontWeight: '900', fontSize: 14 },
+  athleteStage: { backgroundColor: '#121215', borderRadius: 22, borderWidth: 1, borderColor: '#27272a', padding: 10, alignItems: 'center', marginBottom: 12 },
+  stageTopHud: { flexDirection: 'row', justifyContent: 'space-between', width: '100%', paddingHorizontal: 8, marginBottom: 2 },
+  hudTag: { fontSize: 10, fontWeight: '900', letterSpacing: 1 },
+  hudRep: { color: '#e4e4e7', fontSize: 11, fontWeight: 'bold' },
 
-  scrollBody: { padding: 18, paddingBottom: Platform.OS === 'ios' ? 110 : 90 },
+  briefTipCard: { backgroundColor: '#141417', borderWidth: 1, borderColor: '#27272a', borderRadius: 16, padding: 14, width: '100%', marginBottom: 14 },
+  guideHeader: { color: '#a3e635', fontSize: 11, fontWeight: '900', letterSpacing: 1, marginBottom: 6 },
+  briefTipLine: { color: '#f4f4f5', fontSize: 12.5, lineHeight: 20, marginBottom: 3 },
+
+  voiceStartBtn: { paddingVertical: 16, borderRadius: 16, alignItems: 'center', width: '100%' },
+  voiceStartText: { color: '#000000', fontWeight: '900', fontSize: 15 },
+
+  scrollBody: { padding: 18, paddingBottom: Platform.OS === 'ios' ? 115 : 95 },
   card: { backgroundColor: '#141417', borderRadius: 20, padding: 18, borderWidth: 1, borderColor: '#27272a', marginBottom: 14 },
   cardTitle: { color: '#ffffff', fontSize: 16, fontWeight: 'bold', marginBottom: 10 },
   gaugeCircle: { width: 160, height: 160, borderRadius: 80, borderWidth: 8, borderColor: '#a3e635', alignSelf: 'center', alignItems: 'center', justifyContent: 'center', marginVertical: 12, backgroundColor: '#09090b' },
