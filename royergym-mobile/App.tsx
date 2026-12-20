@@ -4,63 +4,102 @@ import * as Speech from 'expo-speech';
 import Body from 'react-native-body-highlighter';
 import Svg, { Circle, Line, Rect, G } from 'react-native-svg';
 
-// All Body Parts & Combination Days Database
+// Complete All-Body Workout Library with Biomechanical Angles & Marathi Form Guides
 const WORKOUT_LIBRARY = [
   {
     id: 'bench-press',
     dayGroup: 'Chest & Triceps',
     name: 'Flat Barbell Bench Press',
-    angle: '45° Elbow Tuck • Flat Bench',
+    angle: '45° Elbow Tuck • Mid-Chest Line',
     setsReps: '4 Sets × 12 Reps (Rest: 60s)',
     tempo: '2s Down • 1s Pause • 1s Push',
     animType: 'bench',
     primaryMuscle: 'chest',
     secondaryMuscle: 'triceps',
-    tip: 'खाली बार आणताना श्वास घ्या, छातीजवळ १ सेकंद थांबा आणि वर ढकलताना श्वास सोडा.',
-    voiceInstruction: 'Flat Barbell Bench Press. 4 sets of 12 reps. Keep elbows at 45 degrees. Lower slowly for 2 seconds, and push up strong!'
+    tip: 'बार बरोबर छातीच्या मध्यभागी आणा, १ सेकंद थांबा आणि श्वास सोडत वर ढकला.',
+    voiceInstruction: 'Flat Barbell Bench Press. Lower the bar to your mid chest, pause for 1 second, and press up strong.'
   },
   {
     id: 'tricep-pushdown',
     dayGroup: 'Chest & Triceps',
     name: 'Cable Tricep Pushdown',
-    angle: '90° to 180° Elbow Extension',
+    angle: '90° to 180° Elbow Lock',
     setsReps: '3 Sets × 15 Reps (Rest: 45s)',
     tempo: '1s Down • 1s Squeeze • 2s Up',
     animType: 'pushdown',
     primaryMuscle: 'triceps',
     secondaryMuscle: 'forearm',
-    tip: 'कोपर कमरेला घट्ट चिकटवून ठेवा; फक्त खालचा हात (forearm) खाली ढकला.',
-    voiceInstruction: 'Cable Tricep Pushdown. 3 sets of 15 reps. Lock your elbows to your sides and squeeze your triceps at the bottom.'
+    tip: 'कोपर कमरेला चिकटवून ठेवा; फक्त खालचा हात खाली ढकलून ट्रायसेप्स दाबा.',
+    voiceInstruction: 'Cable Tricep Pushdown. Lock your elbows to your ribs and extend fully downward.'
+  },
+  {
+    id: 'lat-pulldown',
+    dayGroup: 'Back & Biceps',
+    name: 'Wide-Grip Lat Pulldown',
+    angle: '15° Slight Lean • Collarbone Pull',
+    setsReps: '4 Sets × 12 Reps (Rest: 60s)',
+    tempo: '1s Pull Down • 1s Squeeze • 2s Up',
+    animType: 'latpulldown',
+    primaryMuscle: 'upper-back',
+    secondaryMuscle: 'biceps',
+    tip: 'पाठ किंचित मागे झुकवून बार छातीच्या वरच्या भागापर्यंत खेचा आणि पाठीचे स्नायू दाबा.',
+    voiceInstruction: 'Wide Grip Lat Pulldown. Pull the bar down to your upper chest, squeeze your lats, and return slowly.'
   },
   {
     id: 'bicep-curl',
     dayGroup: 'Back & Biceps',
-    name: 'Barbell Bicep Curls',
-    angle: 'Strict Vertical • Zero Swing',
+    name: 'Standing Barbell Curls',
+    angle: 'Strict Vertical • Zero Body Swing',
     setsReps: '4 Sets × 12 Reps (Rest: 60s)',
     tempo: '1s Curl Up • 1s Hold • 2s Lower',
     animType: 'curl',
     primaryMuscle: 'biceps',
     secondaryMuscle: 'forearm',
-    tip: 'पाठ सरळ ठेवा, खांदे पुढे झुकवू नका आणि बार हळूहळू खाली आणा.',
-    voiceInstruction: 'Barbell Bicep Curls. 4 sets of 12 reps. Keep your back straight, curl the bar up, and lower slowly.'
+    tip: 'कंबर न हलवता कोपरातून बार वर कर्ल करा आणि हळूहळू खाली आणा.',
+    voiceInstruction: 'Standing Barbell Curls. Keep your elbows pinned and curl the bar smoothly toward your shoulders.'
+  },
+  {
+    id: 'shoulder-press',
+    dayGroup: 'Shoulders & Abs',
+    name: 'Overhead Barbell Press',
+    angle: '90° Vertical Drive • Core Tight',
+    setsReps: '4 Sets × 10 Reps (Rest: 60s)',
+    tempo: '1s Press Up • 2s Controlled Down',
+    animType: 'shoulderpress',
+    primaryMuscle: 'deltoids',
+    secondaryMuscle: 'triceps',
+    tip: 'पोट घट्ट ठेवून बार हनुवटीपासून डोक्याच्या बरोबर वर सरळ रेषेत ढकला.',
+    voiceInstruction: 'Overhead Barbell Press. Brace your core and press the weight straight overhead.'
+  },
+  {
+    id: 'abs-crunch',
+    dayGroup: 'Shoulders & Abs',
+    name: 'Floor Abdominal Crunches',
+    angle: '35° Upper Torso Curl • Chin Up',
+    setsReps: '3 Sets × 20 Reps (Rest: 45s)',
+    tempo: '1s Crunch Up • 1s Squeeze • 2s Down',
+    animType: 'crunch',
+    primaryMuscle: 'abs',
+    secondaryMuscle: 'obliques',
+    tip: 'मानेला हिसका न देता पोटाच्या स्नायूंच्या ताकदीने खांदे जमिनीपासून वर उचला.',
+    voiceInstruction: 'Floor Abdominal Crunches. Exhale as you curl your shoulders off the floor and squeeze your abs.'
   },
   {
     id: 'squats',
-    dayGroup: 'Legs & Shoulders',
+    dayGroup: 'Legs & Core',
     name: 'Barbell Back Squats',
-    angle: '90° Knee Depth • Chest Up',
+    angle: '90° Parallel Depth • Back Straight',
     setsReps: '4 Sets × 10 Reps (Rest: 90s)',
     tempo: '3s Squat Down • 1s Drive Up',
     animType: 'squat',
     primaryMuscle: 'quadriceps',
     secondaryMuscle: 'gluteal',
-    tip: 'पाठ सरळ ठेवा, गुडघे पायाच्या बोटांच्या पुढे जाऊ देऊ नका.',
-    voiceInstruction: 'Barbell Back Squats. 4 sets of 10 reps. Keep your chest up, sit back to 90 degrees, and drive up through your heels.'
+    tip: 'छाती वर आणि पाठ सरळ ठेवून खुर्चीवर बसल्याप्रमाणे ९० अंश खाली बसा.',
+    voiceInstruction: 'Barbell Back Squats. Keep your chest up, descend to 90 degrees, and push through your heels.'
   }
 ];
 
-// Live Animated Human Anatomy Exercise Demonstration Component
+// Universal Biomechanical Human Anatomy Animator for ALL Body Parts
 function LiveAnatomySimulator({ animType }: { animType: string }) {
   const moveAnim = useRef(new Animated.Value(0)).current;
 
@@ -82,56 +121,126 @@ function LiveAnatomySimulator({ animType }: { animType: string }) {
     return () => moveAnim.removeListener(id);
   }, [moveAnim]);
 
-  // Dynamic joint positions based on exercise type
-  const barY = animType === 'bench' ? 75 - progress * 35 : animType === 'squat' ? 45 + progress * 32 : 85 - progress * 38;
-  const hipY = animType === 'squat' ? 95 + progress * 30 : 95;
-  const headY = animType === 'squat' ? 35 + progress * 30 : 35;
+  // 1. Bench Press (Mid-chest vertical path)
+  const benchBarY = 82 - progress * 40;
+  const benchElbowX = 112 - progress * 8;
+  const benchElbowY = 92 - progress * 24;
+
+  // 2. Seated Lat Pulldown (Pulls bar from y=28 down to collarbone y=66)
+  const latBarY = 28 + progress * 38;
+
+  // 3. Standing Exercises (Squat, Curl, Pushdown, Shoulder Press)
+  const squatDrop = animType === 'squat' ? progress * 32 : 0;
+  const headY = 34 + squatDrop;
+  const hipY = 90 + squatDrop;
+
+  const wristY =
+    animType === 'pushdown'
+      ? 62 + progress * 34
+      : animType === 'curl'
+      ? 88 - progress * 38
+      : animType === 'shoulderpress'
+      ? 48 - progress * 34
+      : 44 + squatDrop;
+
+  // 4. Floor Crunches (Torso lifts from flat y=132 up to 35-deg angle y=102)
+  const crunchHeadX = 68 + progress * 18;
+  const crunchHeadY = 128 - progress * 28;
 
   return (
     <View style={styles.simWrapper}>
-      <Svg height="150" width="240" viewBox="0 0 240 150">
-        {/* Floor Line */}
-        <Line x1="20" y1="140" x2="220" y2="140" stroke="#27272a" strokeWidth="3" />
+      <Svg height="155" width="260" viewBox="0 0 260 155">
+        {/* Gym Floor */}
+        <Line x1="15" y1="145" x2="245" y2="145" stroke="#27272a" strokeWidth="3" />
 
-        {animType === 'bench' ? (
-          /* BENCH PRESS LIVE ANATOMY ANIMATION */
+        {/* CASE A: FLAT BENCH PRESS (CHEST) */}
+        {animType === 'bench' && (
           <G>
-            {/* Gym Bench */}
-            <Rect x="50" y="105" width="140" height="8" rx="4" fill="#3f3f46" />
-            <Line x1="70" y1="113" x2="70" y2="140" stroke="#3f3f46" strokeWidth="5" />
-            <Line x1="170" y1="113" x2="170" y2="140" stroke="#3f3f46" strokeWidth="5" />
-            {/* Athlete Lying Down */}
-            <Circle cx="65" cy="93" r="10" fill="#a3e635" />
-            <Line x1="75" y1="97" x2="145" y2="97" stroke="#e4e4e7" strokeWidth="8" strokeLinecap="round" />
-            <Line x1="145" y1="97" x2="175" y2="128" stroke="#a1a1aa" strokeWidth="6" strokeLinecap="round" />
-            {/* Animated Arms Pushing Barbell */}
-            <Line x1="100" y1="95" x2="100" y2={barY} stroke="#ef4444" strokeWidth="6" strokeLinecap="round" />
-            {/* Moving Barbell & Weights */}
-            <Line x1="60" y1={barY} x2="140" y2={barY} stroke="#a3e635" strokeWidth="4" />
-            <Rect x="54" y={barY - 12} width="6" height="24" rx="2" fill="#facc15" />
-            <Rect x="140" y={barY - 12} width="6" height="24" rx="2" fill="#facc15" />
+            <Line x1="78" y1="35" x2="78" y2="145" stroke="#52525b" strokeWidth="4" />
+            <Rect x="45" y="106" width="145" height="9" rx="4" fill="#3f3f46" />
+            <Line x1="65" y1="115" x2="65" y2="145" stroke="#3f3f46" strokeWidth="5" />
+            <Line x1="170" y1="115" x2="170" y2="145" stroke="#3f3f46" strokeWidth="5" />
+            <Circle cx="58" cy="95" r="9.5" fill="#d4d4d8" />
+            <Rect x="70" y="92" width="76" height="14" rx="7" fill="#52525b" />
+            <Rect x="86" y="88" width="26" height="10" rx="5" fill={progress > 0.4 ? '#ef4444' : '#f97316'} />
+            <Line x1="144" y1="99" x2="186" y2="103" stroke="#71717a" strokeWidth="11" strokeLinecap="round" />
+            <Line x1="186" y1="103" x2="195" y2="142" stroke="#52525b" strokeWidth="8" strokeLinecap="round" />
+            <Line x1="92" y1="94" x2={benchElbowX} y2={benchElbowY} stroke="#facc15" strokeWidth="7" strokeLinecap="round" />
+            <Line x1={benchElbowX} y1={benchElbowY} x2="100" y2={benchBarY} stroke="#ef4444" strokeWidth="6" strokeLinecap="round" />
+            <Line x1="72" y1={benchBarY} x2="128" y2={benchBarY} stroke="#a3e635" strokeWidth="3.5" />
+            <Rect x="94" y={benchBarY - 14} width="12" height="28" rx="3" fill="#a3e635" />
           </G>
-        ) : (
-          /* STANDING SQUAT / CURL / PUSHDOWN LIVE ANATOMY ANIMATION */
+        )}
+
+        {/* CASE B: SEATED LAT PULLDOWN (BACK) */}
+        {animType === 'latpulldown' && (
           <G>
-            {/* Head & Torso */}
-            <Circle cx="120" cy={headY} r="11" fill="#a3e635" />
-            <Line x1="120" y1={headY + 12} x2="120" y2={hipY} stroke="#e4e4e7" strokeWidth="8" strokeLinecap="round" />
-            {/* Animated Legs (Bends during Squat) */}
-            <Line x1="120" y1={hipY} x2={animType === 'squat' ? 100 - progress * 12 : 108} y2="120" stroke="#ef4444" strokeWidth="6" strokeLinecap="round" />
-            <Line x1={animType === 'squat' ? 100 - progress * 12 : 108} y1="120" x2="105" y2="140" stroke="#a1a1aa" strokeWidth="6" strokeLinecap="round" />
-            <Line x1="120" y1={hipY} x2={animType === 'squat' ? 140 + progress * 12 : 132} y2="120" stroke="#ef4444" strokeWidth="6" strokeLinecap="round" />
-            <Line x1={animType === 'squat' ? 140 + progress * 12 : 132} y1="120" x2="135" y2="140" stroke="#a1a1aa" strokeWidth="6" strokeLinecap="round" />
-            {/* Animated Arms & Barbell */}
-            <Line x1="120" y1={headY + 20} x2="95" y2={barY} stroke="#facc15" strokeWidth="5" strokeLinecap="round" />
-            <Line x1="120" y1={headY + 20} x2="145" y2={barY} stroke="#facc15" strokeWidth="5" strokeLinecap="round" />
-            <Line x1="75" y1={barY} x2="165" y2={barY} stroke="#a3e635" strokeWidth="4" />
-            <Rect x="70" y={barY - 10} width="6" height="20" rx="2" fill="#ef4444" />
-            <Rect x="164" y={barY - 10} width="6" height="20" rx="2" fill="#ef4444" />
+            <Line x1="120" y1="10" x2="120" y2="145" stroke="#3f3f46" strokeWidth="5" />
+            <Line x1="85" y1="12" x2="155" y2="12" stroke="#3f3f46" strokeWidth="5" />
+            <Line x1="120" y1="12" x2="120" y2={latBarY} stroke="#a1a1aa" strokeWidth="2" strokeDasharray="3" />
+            <Rect x="95" y="108" width="50" height="8" rx="4" fill="#52525b" />
+            <Line x1="120" y1="116" x2="120" y2="145" stroke="#52525b" strokeWidth="5" />
+            <Circle cx="120" cy="52" r="10" fill="#d4d4d8" />
+            <Rect x="104" y="64" width="32" height="42" rx="10" fill={progress > 0.4 ? '#ef4444' : '#52525b'} />
+            <Line x1="103" y1="68" x2="88" y2={latBarY} stroke="#facc15" strokeWidth="6" strokeLinecap="round" />
+            <Line x1="137" y1="68" x2="152" y2={latBarY} stroke="#facc15" strokeWidth="6" strokeLinecap="round" />
+            <Line x1="76" y1={latBarY} x2="164" y2={latBarY} stroke="#a3e635" strokeWidth="4" />
+          </G>
+        )}
+
+        {/* CASE C: FLOOR ABDOMINAL CRUNCHES (ABS / CORE) */}
+        {animType === 'crunch' && (
+          <G>
+            {/* Exercise Mat */}
+            <Rect x="40" y="138" width="175" height="6" rx="3" fill="#3f3f46" />
+            {/* Bent Legs */}
+            <Line x1="130" y1="132" x2="162" y2="104" stroke="#71717a" strokeWidth="10" strokeLinecap="round" />
+            <Line x1="162" y1="104" x2="188" y2="136" stroke="#52525b" strokeWidth="8" strokeLinecap="round" />
+            {/* Crunching Upper Torso & Head */}
+            <Line x1={crunchHeadX + 10} y1={crunchHeadY + 4} x2="130" y2="132" stroke="#52525b" strokeWidth="13" strokeLinecap="round" />
+            <Rect x="98" y={120 - progress * 10} width="24" height="10" rx="4" fill={progress > 0.4 ? '#ef4444' : '#f97316'} />
+            <Circle cx={crunchHeadX} cy={crunchHeadY} r="9.5" fill="#d4d4d8" />
+            <Line x1={crunchHeadX + 14} y1={crunchHeadY + 4} x2={crunchHeadX + 42} y2={crunchHeadY - 4} stroke="#facc15" strokeWidth="5" strokeLinecap="round" />
+          </G>
+        )}
+
+        {/* CASE D: STANDING EXERCISES (SQUATS / BICEPS / TRICEPS / SHOULDERS) */}
+        {(animType === 'squat' || animType === 'curl' || animType === 'pushdown' || animType === 'shoulderpress') && (
+          <G>
+            {animType === 'pushdown' && (
+              <G>
+                <Line x1="178" y1="14" x2="178" y2="145" stroke="#3f3f46" strokeWidth="5" />
+                <Line x1="138" y1="16" x2="178" y2="16" stroke="#3f3f46" strokeWidth="5" />
+                <Line x1="145" y1="16" x2="145" y2={wristY} stroke="#a1a1aa" strokeWidth="2" strokeDasharray="3" />
+              </G>
+            )}
+
+            <Circle cx="120" cy={headY} r="10.5" fill="#d4d4d8" />
+            <Rect x="104" y={headY + 13} width="32" height="44" rx="10" fill="#52525b" />
+            <Rect x="108" y={headY + 17} width="24" height="12" rx="4" fill="#71717a" />
+
+            {/* Legs */}
+            <Line x1="112" y1={hipY} x2={animType === 'squat' ? 92 - progress * 10 : 110} y2="116" stroke={animType === 'squat' ? '#ef4444' : '#71717a'} strokeWidth="10" strokeLinecap="round" />
+            <Line x1={animType === 'squat' ? 92 - progress * 10 : 110} y1="116" x2="108" y2="143" stroke="#52525b" strokeWidth="8" strokeLinecap="round" />
+            <Line x1="128" y1={hipY} x2={animType === 'squat' ? 148 + progress * 10 : 130} y2="116" stroke={animType === 'squat' ? '#ef4444' : '#71717a'} strokeWidth="10" strokeLinecap="round" />
+            <Line x1={animType === 'squat' ? 148 + progress * 10 : 130} y1="116" x2="132" y2="143" stroke="#52525b" strokeWidth="8" strokeLinecap="round" />
+
+            {/* Shoulders & Arms */}
+            <Circle cx="102" cy={headY + 18} r="6" fill={animType === 'shoulderpress' ? '#ef4444' : '#71717a'} />
+            <Circle cx="138" cy={headY + 18} r="6" fill={animType === 'shoulderpress' ? '#ef4444' : '#71717a'} />
+            <Line x1="102" y1={headY + 18} x2="95" y2={headY + 42} stroke={animType === 'curl' || animType === 'pushdown' ? '#ef4444' : '#facc15'} strokeWidth="7" strokeLinecap="round" />
+            <Line x1="95" y1={headY + 42} x2="95" y2={wristY} stroke="#facc15" strokeWidth="6" strokeLinecap="round" />
+            <Line x1="138" y1={headY + 18} x2="145" y2={headY + 42} stroke={animType === 'curl' || animType === 'pushdown' ? '#ef4444' : '#facc15'} strokeWidth="7" strokeLinecap="round" />
+            <Line x1="145" y1={headY + 42} x2="145" y2={wristY} stroke="#facc15" strokeWidth="6" strokeLinecap="round" />
+
+            {/* Barbell */}
+            <Line x1="76" y1={wristY} x2="164" y2={wristY} stroke="#a3e635" strokeWidth="4" />
+            <Rect x="70" y={wristY - 11} width="7" height="22" rx="2" fill="#a3e635" />
+            <Rect x="163" y={wristY - 11} width="7" height="22" rx="2" fill="#a3e635" />
           </G>
         )}
       </Svg>
-      <Text style={styles.simLiveBadge}>● LIVE FORM &amp; ANGLE ANIMATION</Text>
+      <Text style={styles.simLiveBadge}>● ANATOMY FORM &amp; ANGLE SIMULATOR</Text>
     </View>
   );
 }
@@ -185,12 +294,12 @@ export default function App() {
         <View style={styles.welcomeBottom}>
           <Text style={styles.heroTitle}>Welcome to the{'\n'}Next Level of Fitness</Text>
           <View style={styles.livePill}>
-            <Text style={styles.livePillText}>● AI Anatomy Coach &amp; Live Crowd Active</Text>
+            <Text style={styles.livePillText}>● Full-Body AI Anatomy Coach Active</Text>
           </View>
           <TouchableOpacity style={styles.getStartedBtn} onPress={() => setStarted(true)}>
             <Text style={styles.getStartedText}>GET STARTED  &gt;</Text>
           </TouchableOpacity>
-          <Text style={styles.footerCredit}>Powered by RoyerGym Tech • Version 2.1</Text>
+          <Text style={styles.footerCredit}>Powered by RoyerGym Tech • Version 2.2</Text>
         </View>
       </View>
     );
@@ -213,17 +322,17 @@ export default function App() {
         </View>
       </View>
 
-      {/* ==================== TAB 3: AI VIRTUAL COACH ==================== */}
+      {/* ==================== TAB 3: ALL-BODY AI VIRTUAL COACH ==================== */}
       {tab === 'AI Coach' ? (
         <View style={{ flex: 1 }}>
           {!selectedExercise ? (
             <ScrollView contentContainerStyle={styles.scrollBody}>
               <Text style={styles.coachHeading}>🤖 AI Anatomy &amp; Form Guide</Text>
-              <Text style={styles.coachSub}>आजचा कॉम्बिनेशन दिवस निवडा आणि अँगल व सेट्स पहा:</Text>
+              <Text style={styles.coachSub}>कोणताही बॉडी पार्ट निवडा — अचूक अँगल व ॲनिमेशन पहा:</Text>
 
-              {/* Combination Day Filter Pills */}
+              {/* All Body Combination Filter Pills */}
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
-                {['Chest & Triceps', 'Back & Biceps', 'Legs & Shoulders'].map((cat) => (
+                {['Chest & Triceps', 'Back & Biceps', 'Shoulders & Abs', 'Legs & Core'].map((cat) => (
                   <TouchableOpacity
                     key={cat}
                     onPress={() => setSelectedCategory(cat)}
@@ -249,13 +358,13 @@ export default function App() {
                     <Text style={styles.subText}>⏱️ {ex.setsReps}</Text>
                   </View>
                   <View style={styles.startMiniBadge}>
-                    <Text style={styles.startMiniText}>View &gt;</Text>
+                    <Text style={styles.startMiniText}>Start &gt;</Text>
                   </View>
                 </TouchableOpacity>
               ))}
             </ScrollView>
           ) : (
-            /* 3-SECTION ACTIVE WORKOUT MODE WITH LIVE ANATOMY ANIMATION */
+            /* 3-SECTION ACTIVE WORKOUT MODE */
             <View style={styles.activeModeContainer}>
               <TouchableOpacity
                 onPress={() => {
@@ -268,7 +377,7 @@ export default function App() {
                 <Text style={styles.activeExTitle}>{selectedExercise.name}</Text>
               </TouchableOpacity>
 
-              {/* 1. TOP 40%: Live Human Anatomy Exercise Animation + Angle/Tempo */}
+              {/* 1. TOP 44%: Biomechanical Human Anatomy Exercise Animation */}
               <View style={styles.topAnimBox}>
                 <LiveAnatomySimulator animType={selectedExercise.animType} />
                 <View style={styles.angleInfoBar}>
@@ -277,7 +386,7 @@ export default function App() {
                 </View>
               </View>
 
-              {/* 2. MIDDLE 30%: Body Muscle Map + 2-Line Marathi Form Tip */}
+              {/* 2. MIDDLE 34%: Body Muscle Map + Marathi Tip */}
               <View style={styles.middleSection}>
                 <View style={styles.bodyWrapper}>
                   <Body
@@ -286,7 +395,7 @@ export default function App() {
                       { slug: selectedExercise.secondaryMuscle, intensity: 1 },
                     ]}
                     gender="male"
-                    side="front"
+                    side={selectedExercise.primaryMuscle === 'upper-back' ? 'back' : 'front'}
                     scale={0.52}
                     colors={['#facc15', '#ef4444']}
                   />
@@ -298,7 +407,7 @@ export default function App() {
                 </View>
               </View>
 
-              {/* 3. BOTTOM 30%: Big Start Set Button + Voice Coach */}
+              {/* 3. BOTTOM 18%: Start Set + Voice Guide */}
               <View style={styles.bottomSection}>
                 <TouchableOpacity
                   style={[styles.bigStartBtn, setActive && { backgroundColor: '#22c55e' }]}
@@ -461,7 +570,6 @@ const styles = StyleSheet.create({
   neonText: { color: '#a3e635', fontSize: 13, fontWeight: 'bold', textAlign: 'center' },
   macroText: { color: '#d4d4d8', fontSize: 12, textAlign: 'center', marginTop: 8 },
 
-  // AI Coach Category & Cards
   coachHeading: { color: '#a3e635', fontSize: 20, fontWeight: '900', marginBottom: 4 },
   coachSub: { color: '#a1a1aa', fontSize: 12, marginBottom: 14 },
   catPill: { backgroundColor: '#18181b', borderWidth: 1, borderColor: '#27272a', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, marginRight: 8 },
@@ -472,7 +580,6 @@ const styles = StyleSheet.create({
   startMiniBadge: { backgroundColor: '#a3e635', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10 },
   startMiniText: { color: '#000', fontWeight: '900', fontSize: 12 },
 
-  // 3-Section Active Workout Mode
   activeModeContainer: { flex: 1, paddingHorizontal: 16, paddingBottom: 75, justifyContent: 'space-between' },
   backRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 6 },
   activeExTitle: { color: '#fff', fontWeight: 'bold', fontSize: 14 },
@@ -480,8 +587,8 @@ const styles = StyleSheet.create({
   simWrapper: { alignItems: 'center', justifyContent: 'center', flex: 1 },
   simLiveBadge: { color: '#a3e635', fontSize: 10, fontWeight: 'bold', letterSpacing: 1, marginTop: 2 },
   angleInfoBar: { flexDirection: 'row', justifyContent: 'space-between', width: '100%', backgroundColor: '#09090b', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10 },
-  angleBadgeText: { color: '#facc15', fontSize: 11, fontWeight: 'bold' },
-  tempoBadgeText: { color: '#38bdf8', fontSize: 11, fontWeight: 'bold' },
+  angleBadgeText: { color: '#facc15', fontSize: 10, fontWeight: 'bold' },
+  tempoBadgeText: { color: '#38bdf8', fontSize: 10, fontWeight: 'bold' },
 
   middleSection: { flex: 0.34, flexDirection: 'row', backgroundColor: '#141417', borderRadius: 18, borderWidth: 1, borderColor: '#27272a', padding: 10, alignItems: 'center', marginVertical: 6 },
   bodyWrapper: { width: 95, alignItems: 'center', justifyContent: 'center' },
