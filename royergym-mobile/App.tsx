@@ -3,6 +3,38 @@ import { StyleSheet, Text, View, ScrollView, TouchableOpacity, StatusBar, Alert,
 import * as Speech from 'expo-speech';
 import Svg, { Circle, Line, Rect, G, Defs, LinearGradient, Stop, Path, Ellipse, RadialGradient } from 'react-native-svg';
 
+// Signature ROYER GYM Brand Emblem (Silver 'R' + Barbell + 3-Point Crown + Neon Green Glow)
+function RoyerMobileLogo({ size = 115 }: { size?: number }) {
+  return (
+    <Svg height={size} width={size} viewBox="0 0 120 120">
+      <Defs>
+        <LinearGradient id="mSilver" x1="0" y1="0" x2="1" y2="1">
+          <Stop offset="0%" stopColor="#ffffff" />
+          <Stop offset="50%" stopColor="#a1a1aa" />
+          <Stop offset="100%" stopColor="#52525b" />
+        </LinearGradient>
+        <LinearGradient id="mNeon" x1="0" y1="0" x2="1" y2="1">
+          <Stop offset="0%" stopColor="#a3e635" />
+          <Stop offset="100%" stopColor="#22c55e" />
+        </LinearGradient>
+      </Defs>
+      <Rect x="6" y="6" width="108" height="108" rx="24" fill="#111215" stroke="url(#mNeon)" strokeWidth="3" />
+      <Path d="M42,35 L46,21 L60,29 L74,21 L78,35 Z" fill="url(#mSilver)" stroke="url(#mNeon)" strokeWidth="2" />
+      <Rect x="16" y="54" width="5" height="22" rx="2" fill="url(#mSilver)" />
+      <Rect x="23" y="48" width="6" height="34" rx="2" fill="url(#mSilver)" stroke="url(#mNeon)" strokeWidth="1.5" />
+      <Rect x="91" y="48" width="6" height="34" rx="2" fill="url(#mSilver)" stroke="url(#mNeon)" strokeWidth="1.5" />
+      <Rect x="99" y="54" width="5" height="22" rx="2" fill="url(#mSilver)" />
+      <Rect x="29" y="62" width="62" height="6" fill="url(#mSilver)" />
+      <Path
+        d="M42,88 L42,42 L67,42 C77,42 82,48 82,56 C82,63 77,68 69,70 L83,88 L70,88 L58,71 L52,71 L52,88 Z M52,51 L52,62 L65,62 C69,62 72,60 72,56.5 C72,53 69,51 65,51 Z"
+        fill="url(#mSilver)"
+        stroke="url(#mNeon)"
+        strokeWidth="2.2"
+      />
+    </Svg>
+  );
+}
+
 const TRENDING_EXERCISES = [
   {
     id: 'bench-press',
@@ -70,7 +102,6 @@ const TRENDING_EXERCISES = [
   }
 ];
 
-// Trending Fitness App Style: Volumetric Cyber-Athlete 3D Character with Hologram Grid & Live Rep Counter
 function Trending3DAthlete({ rigType, accent }: { rigType: string; accent: string }) {
   const anim = useRef(new Animated.Value(0)).current;
   const [p, setP] = useState(0);
@@ -106,7 +137,6 @@ function Trending3DAthlete({ rigType, accent }: { rigType: string; accent: strin
 
   return (
     <View style={styles.athleteStage}>
-      {/* Live Rep & Form Badge */}
       <View style={styles.stageTopHud}>
         <Text style={[styles.hudTag, { color: accent }]}>● 3D BIO-ENGINE</Text>
         <Text style={styles.hudRep}>REP {repCount} / 12</Text>
@@ -114,18 +144,15 @@ function Trending3DAthlete({ rigType, accent }: { rigType: string; accent: strin
 
       <Svg height="165" width="270" viewBox="0 0 280 175">
         <Defs>
-          {/* Futuristic Studio Spotlight */}
           <RadialGradient id="spotGlow" cx="50%" cy="50%" r="50%">
             <Stop offset="0%" stopColor={accent} stopOpacity="0.22" />
             <Stop offset="100%" stopColor="#09090b" stopOpacity="0" />
           </RadialGradient>
-          {/* Sculpted Metallic Graphite Athlete Body */}
           <LinearGradient id="athleteArmor" x1="0" y1="0" x2="1" y2="1">
             <Stop offset="0%" stopColor="#ffffff" />
             <Stop offset="45%" stopColor="#94a3b8" />
             <Stop offset="100%" stopColor="#1e293b" />
           </LinearGradient>
-          {/* Active Glowing Muscle Fiber Gradient */}
           <LinearGradient id="activeFiber" x1="0" y1="0" x2="0" y2="1">
             <Stop offset="0%" stopColor="#facc15" />
             <Stop offset="50%" stopColor="#f97316" />
@@ -133,142 +160,46 @@ function Trending3DAthlete({ rigType, accent }: { rigType: string; accent: strin
           </LinearGradient>
         </Defs>
 
-        {/* Background Spotlight & Neon Grid Floor */}
         <Circle cx="140" cy="88" r="82" fill="url(#spotGlow)" />
         <Ellipse cx="140" cy="162" rx="115" ry="10" fill="#18181b" stroke={accent} strokeWidth="1" strokeOpacity="0.4" />
 
-        {/* 1. BENCH PRESS (Sculpted Athlete on Carbon Bench) */}
         {rigType === 'bench' && (
           <G>
             <Rect x="48" y="114" width="176" height="8" rx="4" fill="#27272a" />
             <Line x1="72" y1="122" x2="72" y2="160" stroke="#27272a" strokeWidth="6" />
             <Line x1="198" y1="122" x2="198" y2="160" stroke="#27272a" strokeWidth="6" />
-
-            {/* Sculpted Head with Visor */}
             <Circle cx="64" cy="100" r="11" fill="url(#athleteArmor)" />
             <Rect x="62" y="96" width="10" height="4" rx="2" fill={accent} />
-
-            {/* Muscular Torso & Glowing Pecs */}
             <Path d="M78,96 L158,98 L156,113 L78,113 Z" fill="url(#athleteArmor)" />
             <Ellipse cx="104" cy="96" rx="18" ry="7" fill="url(#activeFiber)" opacity={glowIntensity} />
-
-            {/* Sculpted Legs */}
             <Path d="M156,101 L204,106 L216,158 L205,158 L195,114 L156,112 Z" fill="url(#athleteArmor)" />
-
-            {/* Articulated Forearms & Barbell over Mid-Chest */}
             <Line x1="102" y1="98" x2={114 - p * 8} y2={92 - p * 22} stroke="url(#athleteArmor)" strokeWidth="9" strokeLinecap="round" />
             <Line x1={114 - p * 8} y1={92 - p * 22} x2="106" y2={benchBarY} stroke="url(#activeFiber)" strokeWidth="7" strokeLinecap="round" />
-
             <Line x1="76" y1={benchBarY} x2="136" y2={benchBarY} stroke={accent} strokeWidth="4" />
             <Rect x="100" y={benchBarY - 15} width="12" height="30" rx="4" fill="#09090b" stroke={accent} strokeWidth="2" />
           </G>
         )}
 
-        {/* 2. BICEPS & SQUATS (Cyber-Athlete Front Stance) */}
         {(rigType === 'curl' || rigType === 'squat') && (
           <G>
-            {/* Head with Neon Athletic Visor */}
             <Circle cx="140" cy={24 + squatDrop} r="12" fill="url(#athleteArmor)" />
             <Rect x="131" y={21 + squatDrop} width="18" height="4" rx="2" fill={accent} />
-
-            {/* Broad V-Taper Shoulders & Abs */}
-            <Path
-              d={`M110,${40 + squatDrop} L170,${40 + squatDrop} L156,${92 + squatDrop} L124,${92 + squatDrop} Z`}
-              fill="url(#athleteArmor)"
-            />
+            <Path d={`M110,${40 + squatDrop} L170,${40 + squatDrop} L156,${92 + squatDrop} L124,${92 + squatDrop} Z`} fill="url(#athleteArmor)" />
             <Rect x="132" y={54 + squatDrop} width="16" height="28" rx="4" fill="#1e293b" opacity="0.7" />
-
-            {/* Muscular Quads & Calves */}
-            <Line
-              x1="129"
-              y1={92 + squatDrop}
-              x2={rigType === 'squat' ? 106 - p * 14 : 126}
-              y2="128"
-              stroke={rigType === 'squat' ? 'url(#activeFiber)' : 'url(#athleteArmor)'}
-              strokeWidth="14"
-              strokeLinecap="round"
-            />
-            <Line
-              x1={rigType === 'squat' ? 106 - p * 14 : 126}
-              y1="128"
-              x2="124"
-              y2="160"
-              stroke="url(#athleteArmor)"
-              strokeWidth="10"
-              strokeLinecap="round"
-            />
-            <Line
-              x1="151"
-              y1={92 + squatDrop}
-              x2={rigType === 'squat' ? 174 + p * 14 : 154}
-              y2="128"
-              stroke={rigType === 'squat' ? 'url(#activeFiber)' : 'url(#athleteArmor)'}
-              strokeWidth="14"
-              strokeLinecap="round"
-            />
-            <Line
-              x1={rigType === 'squat' ? 174 + p * 14 : 154}
-              y1="128"
-              x2="156"
-              y2="160"
-              stroke="url(#athleteArmor)"
-              strokeWidth="10"
-              strokeLinecap="round"
-            />
-
-            {/* Sculpted Arms & Glowing Biceps */}
-            <Line
-              x1="108"
-              y1={46 + squatDrop}
-              x2="102"
-              y2={78 + squatDrop}
-              stroke={rigType === 'curl' ? 'url(#activeFiber)' : 'url(#athleteArmor)'}
-              strokeWidth="10"
-              strokeLinecap="round"
-            />
-            <Line
-              x1="102"
-              y1={78 + squatDrop}
-              x2="102"
-              y2={102 + squatDrop - curlLift}
-              stroke="url(#athleteArmor)"
-              strokeWidth="8"
-              strokeLinecap="round"
-            />
-            <Line
-              x1="172"
-              y1={46 + squatDrop}
-              x2="178"
-              y2={78 + squatDrop}
-              stroke={rigType === 'curl' ? 'url(#activeFiber)' : 'url(#athleteArmor)'}
-              strokeWidth="10"
-              strokeLinecap="round"
-            />
-            <Line
-              x1="178"
-              y1={78 + squatDrop}
-              x2="178"
-              y2={102 + squatDrop - curlLift}
-              stroke="url(#athleteArmor)"
-              strokeWidth="8"
-              strokeLinecap="round"
-            />
-
-            {/* Neon Barbell */}
-            <Line
-              x1="84"
-              y1={102 + squatDrop - curlLift}
-              x2="196"
-              y2={102 + squatDrop - curlLift}
-              stroke={accent}
-              strokeWidth="4"
-            />
+            <Line x1="129" y1={92 + squatDrop} x2={rigType === 'squat' ? 106 - p * 14 : 126} y2="128" stroke={rigType === 'squat' ? 'url(#activeFiber)' : 'url(#athleteArmor)'} strokeWidth="14" strokeLinecap="round" />
+            <Line x1={rigType === 'squat' ? 106 - p * 14 : 126} y1="128" x2="124" y2="160" stroke="url(#athleteArmor)" strokeWidth="10" strokeLinecap="round" />
+            <Line x1="151" y1={92 + squatDrop} x2={rigType === 'squat' ? 174 + p * 14 : 154} y2="128" stroke={rigType === 'squat' ? 'url(#activeFiber)' : 'url(#athleteArmor)'} strokeWidth="14" strokeLinecap="round" />
+            <Line x1={rigType === 'squat' ? 174 + p * 14 : 154} y1="128" x2="156" y2="160" stroke="url(#athleteArmor)" strokeWidth="10" strokeLinecap="round" />
+            <Line x1="108" y1={46 + squatDrop} x2="102" y2={78 + squatDrop} stroke={rigType === 'curl' ? 'url(#activeFiber)' : 'url(#athleteArmor)'} strokeWidth="10" strokeLinecap="round" />
+            <Line x1="102" y1={78 + squatDrop} x2="102" y2={102 + squatDrop - curlLift} stroke="url(#athleteArmor)" strokeWidth="8" strokeLinecap="round" />
+            <Line x1="172" y1={46 + squatDrop} x2="178" y2={78 + squatDrop} stroke={rigType === 'curl' ? 'url(#activeFiber)' : 'url(#athleteArmor)'} strokeWidth="10" strokeLinecap="round" />
+            <Line x1="178" y1={78 + squatDrop} x2="178" y2={102 + squatDrop - curlLift} stroke="url(#athleteArmor)" strokeWidth="8" strokeLinecap="round" />
+            <Line x1="84" y1={102 + squatDrop - curlLift} x2="196" y2={102 + squatDrop - curlLift} stroke={accent} strokeWidth="4" />
             <Rect x="78" y={91 + squatDrop - curlLift} width="8" height="22" rx="2" fill="#09090b" stroke={accent} strokeWidth="1.5" />
             <Rect x="194" y={91 + squatDrop - curlLift} width="8" height="22" rx="2" fill="#09090b" stroke={accent} strokeWidth="1.5" />
           </G>
         )}
 
-        {/* 3. CORE & ABS CRUNCHES */}
         {rigType === 'crunch' && (
           <G>
             <Rect x="45" y="154" width="190" height="6" rx="3" fill="#27272a" />
@@ -294,7 +225,7 @@ const NAV_TABS = [
 
 export default function App() {
   const [started, setStarted] = useState(false);
-  const [tab, setTab] = useState<'Home' | 'Profile' | 'AI Coach' | 'Workout' | 'Progress'>('AI Coach');
+  const [tab, setTab] = useState<'Home' | 'Profile' | 'AI Coach' | 'Workout' | 'Progress'>('Home');
   const [timer, setTimer] = useState(60);
   const [running, setRunning] = useState(false);
   const [selectedIdx, setSelectedIdx] = useState(0);
@@ -363,21 +294,24 @@ export default function App() {
     return (
       <View style={styles.welcomeContainer}>
         <StatusBar barStyle="light-content" />
-        <View style={styles.logoBadge}>
-          <Text style={styles.crownIcon}>👑</Text>
-          <Text style={styles.logoR}>R</Text>
+        <View style={{ marginBottom: 18 }}>
+          <RoyerMobileLogo size={120} />
         </View>
-        <Text style={styles.welcomeBrand}>ROYER GYM</Text>
+        <Text style={styles.welcomeBrand}>
+          <Text style={{ color: '#e4e4e7' }}>ROYER </Text>
+          <Text style={{ color: '#4ade80' }}>GYM</Text>
+        </Text>
         <Text style={styles.tagline}>UNLEASH YOUR STRENGTH</Text>
 
         <View style={styles.welcomeBottom}>
           <Text style={styles.heroTitle}>Welcome to the{'\n'}Next Level of Fitness</Text>
           <View style={styles.livePill}>
-            <Text style={styles.livePillText}>● 3D Cyber-Athlete Coach &amp; UPI Billing</Text>
+            <Text style={styles.livePillText}>● Live Gym Crowd Meter &amp; 3D AI Coach</Text>
           </View>
           <TouchableOpacity style={styles.getStartedBtn} onPress={() => setStarted(true)}>
             <Text style={styles.getStartedText}>GET STARTED  &gt;</Text>
           </TouchableOpacity>
+          <Text style={styles.footerCredit}>Powered by RoyerGym Tech • Version 3.5</Text>
         </View>
       </View>
     );
@@ -387,11 +321,17 @@ export default function App() {
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />
 
-      {/* Header */}
+      {/* Header with Signature Emblem */}
       <View style={styles.header}>
-        <View>
-          <Text style={styles.headerBrand}>ROYER GYM</Text>
-          <Text style={styles.headerSub}>Rohan • Level {level} Athlete 👑</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <RoyerMobileLogo size={38} />
+          <View>
+            <Text style={styles.headerBrand}>
+              <Text style={{ color: '#e4e4e7' }}>ROYER </Text>
+              <Text style={{ color: '#4ade80' }}>GYM</Text>
+            </Text>
+            <Text style={styles.headerSub}>Rohan • Level {level} Athlete 👑</Text>
+          </View>
         </View>
         <View style={styles.badgeRow}>
           <View style={styles.xpBadge}><Text style={styles.xpText}>⚡ {xp} XP</Text></View>
@@ -399,10 +339,8 @@ export default function App() {
         </View>
       </View>
 
-      {/* ==================== TAB: AI COACH (SCROLLABLE, ZERO OVERLAP, FULL READABLE INSTRUCTIONS) ==================== */}
       {tab === 'AI Coach' ? (
         <ScrollView contentContainerStyle={styles.coachScrollContent} showsVerticalScrollIndicator={false}>
-          {/* Compact Muscle Selector Pills */}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.pillScroller}>
             {TRENDING_EXERCISES.map((item, index) => {
               const isSelected = index === selectedIdx;
@@ -414,30 +352,22 @@ export default function App() {
                     setSetActive(false);
                     setSelectedIdx(index);
                   }}
-                  style={[
-                    styles.musclePill,
-                    isSelected && { borderColor: item.accent, backgroundColor: '#18181b' },
-                  ]}
+                  style={[styles.musclePill, isSelected && { borderColor: item.accent, backgroundColor: '#18181b' }]}
                 >
-                  <Text style={[styles.musclePillTitle, isSelected && { color: item.accent }]}>
-                    {item.muscleTitle}
-                  </Text>
+                  <Text style={[styles.musclePillTitle, isSelected && { color: item.accent }]}>{item.muscleTitle}</Text>
                   <Text style={styles.musclePillSub}>{item.subMuscle}</Text>
                 </TouchableOpacity>
               );
             })}
           </ScrollView>
 
-          {/* Exercise Title & Angle */}
           <Text style={styles.exMainTitle}>{currentExercise.exerciseName}</Text>
           <Text style={[styles.angleHighlight, { color: currentExercise.accent }]}>
             📐 {currentExercise.angle}  •  ⏱️ {currentExercise.setsReps}
           </Text>
 
-          {/* Trending 3D Cyber-Athlete Animation Box */}
           <Trending3DAthlete rigType={currentExercise.rigType} accent={currentExercise.accent} />
 
-          {/* Clearly Readable 3-Bullet Instructions Card */}
           <View style={styles.briefTipCard}>
             <Text style={styles.guideHeader}>📋 FORM &amp; POSTURE GUIDE</Text>
             {currentExercise.briefTips.map((line, i) => (
@@ -445,7 +375,6 @@ export default function App() {
             ))}
           </View>
 
-          {/* Full Visible Action Button */}
           <TouchableOpacity
             style={[styles.voiceStartBtn, { backgroundColor: setActive ? '#22c55e' : currentExercise.accent }]}
             onPress={handleStartVoice}
@@ -456,7 +385,6 @@ export default function App() {
           </TouchableOpacity>
         </ScrollView>
       ) : (
-        /* ==================== OTHER 4 TABS ==================== */
         <ScrollView contentContainerStyle={styles.scrollBody}>
           {tab === 'Home' && (
             <>
@@ -533,14 +461,13 @@ export default function App() {
               <View style={styles.vsRow}>
                 <View style={styles.photoBox}><Text style={styles.subText}>Month 1{'\n'}78 kg</Text></View>
                 <Text style={styles.vsText}>VS</Text>
-                <View style={[styles.photoBox, { borderColor: '#a3e635' }]}><Text style={styles.neonText}>Month 5{'\n'}71 kg 🔥</Text></View>
+                <View style={[styles.photoBox, { borderColor: '#4ade80' }]}><Text style={styles.neonText}>Month 5{'\n'}71 kg 🔥</Text></View>
               </View>
             </View>
           )}
         </ScrollView>
       )}
 
-      {/* Safe Bottom Navigation Bar: [Home, Profile, AI Coach, Workout, Progress] */}
       <View style={styles.bottomNav}>
         {NAV_TABS.map((item) => {
           const isActive = tab === item.key;
@@ -565,23 +492,21 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  welcomeContainer: { flex: 1, backgroundColor: '#09090b', alignItems: 'center', justifyContent: 'center', padding: 24 },
-  logoBadge: { width: 100, height: 100, borderRadius: 26, backgroundColor: '#141417', borderWidth: 2, borderColor: '#a3e635', alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
-  crownIcon: { fontSize: 22, marginBottom: -6 },
-  logoR: { fontSize: 48, fontWeight: '900', color: '#a3e635' },
-  welcomeBrand: { fontSize: 32, fontWeight: '900', color: '#a3e635', letterSpacing: 2 },
-  tagline: { fontSize: 11, color: '#a1a1aa', letterSpacing: 3, marginTop: 4 },
-  welcomeBottom: { width: '100%', alignItems: 'center', marginTop: 60 },
+  welcomeContainer: { flex: 1, backgroundColor: '#0a0b0d', alignItems: 'center', justifyContent: 'center', padding: 24 },
+  welcomeBrand: { fontSize: 34, fontWeight: '900', letterSpacing: 2 },
+  tagline: { fontSize: 11, color: '#a1a1aa', letterSpacing: 3.5, marginTop: 4 },
+  welcomeBottom: { width: '100%', alignItems: 'center', marginTop: 55 },
   heroTitle: { color: '#ffffff', fontSize: 22, fontWeight: '800', textAlign: 'center', lineHeight: 30 },
-  livePill: { backgroundColor: '#18181b', borderWidth: 1, borderColor: '#3f6212', paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20, marginTop: 14, marginBottom: 24 },
-  livePillText: { color: '#a3e635', fontSize: 12, fontWeight: '600' },
-  getStartedBtn: { backgroundColor: '#a3e635', width: '100%', paddingVertical: 16, borderRadius: 30, alignItems: 'center' },
+  livePill: { backgroundColor: '#121418', borderWidth: 1, borderColor: '#22c55e', paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20, marginTop: 14, marginBottom: 24 },
+  livePillText: { color: '#4ade80', fontSize: 12, fontWeight: '600' },
+  getStartedBtn: { backgroundColor: '#4ade80', width: '100%', paddingVertical: 16, borderRadius: 30, alignItems: 'center' },
   getStartedText: { color: '#000000', fontWeight: '900', fontSize: 16, letterSpacing: 1 },
+  footerCredit: { color: '#52525b', fontSize: 11, marginTop: 18 },
 
-  container: { flex: 1, backgroundColor: '#09090b', paddingTop: Platform.OS === 'ios' ? 48 : 30 },
+  container: { flex: 1, backgroundColor: '#0a0b0d', paddingTop: Platform.OS === 'ios' ? 48 : 30 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 18, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: '#18181b' },
-  headerBrand: { fontSize: 20, fontWeight: '900', color: '#a3e635', letterSpacing: 1 },
-  headerSub: { fontSize: 12, color: '#a1a1aa', marginTop: 2 },
+  headerBrand: { fontSize: 18, fontWeight: '900', letterSpacing: 1 },
+  headerSub: { fontSize: 11, color: '#a1a1aa', marginTop: 1 },
   badgeRow: { flexDirection: 'row', gap: 6 },
   xpBadge: { backgroundColor: '#1e1b2e', borderWidth: 1, borderColor: '#c084fc', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 14 },
   xpText: { color: '#e879f9', fontSize: 11, fontWeight: 'bold' },
@@ -594,51 +519,50 @@ const styles = StyleSheet.create({
   payNowBtn: { backgroundColor: '#ef4444', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10 },
   payNowText: { color: '#ffffff', fontWeight: '900', fontSize: 12 },
 
-  // Clean Scrollable AI Coach Layout (Fixes Overlap & Readability)
   coachScrollContent: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: Platform.OS === 'ios' ? 125 : 105 },
   pillScroller: { marginBottom: 14 },
-  musclePill: { backgroundColor: '#121215', borderWidth: 1.5, borderColor: '#27272a', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, marginRight: 10, minWidth: 110 },
+  musclePill: { backgroundColor: '#121418', borderWidth: 1.5, borderColor: '#27272a', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, marginRight: 10, minWidth: 110 },
   musclePillTitle: { color: '#ffffff', fontSize: 13, fontWeight: '900' },
   musclePillSub: { color: '#71717a', fontSize: 10, marginTop: 2 },
 
   exMainTitle: { color: '#ffffff', fontSize: 19, fontWeight: '900', textAlign: 'center' },
   angleHighlight: { fontSize: 11.5, fontWeight: 'bold', textAlign: 'center', marginTop: 3, marginBottom: 10 },
 
-  athleteStage: { backgroundColor: '#121215', borderRadius: 22, borderWidth: 1, borderColor: '#27272a', padding: 10, alignItems: 'center', marginBottom: 12 },
+  athleteStage: { backgroundColor: '#121418', borderRadius: 22, borderWidth: 1, borderColor: '#27272a', padding: 10, alignItems: 'center', marginBottom: 12 },
   stageTopHud: { flexDirection: 'row', justifyContent: 'space-between', width: '100%', paddingHorizontal: 8, marginBottom: 2 },
   hudTag: { fontSize: 10, fontWeight: '900', letterSpacing: 1 },
   hudRep: { color: '#e4e4e7', fontSize: 11, fontWeight: 'bold' },
 
-  briefTipCard: { backgroundColor: '#141417', borderWidth: 1, borderColor: '#27272a', borderRadius: 16, padding: 14, width: '100%', marginBottom: 14 },
-  guideHeader: { color: '#a3e635', fontSize: 11, fontWeight: '900', letterSpacing: 1, marginBottom: 6 },
+  briefTipCard: { backgroundColor: '#121418', borderWidth: 1, borderColor: '#27272a', borderRadius: 16, padding: 14, width: '100%', marginBottom: 14 },
+  guideHeader: { color: '#4ade80', fontSize: 11, fontWeight: '900', letterSpacing: 1, marginBottom: 6 },
   briefTipLine: { color: '#f4f4f5', fontSize: 12.5, lineHeight: 20, marginBottom: 3 },
 
   voiceStartBtn: { paddingVertical: 16, borderRadius: 16, alignItems: 'center', width: '100%' },
   voiceStartText: { color: '#000000', fontWeight: '900', fontSize: 15 },
 
   scrollBody: { padding: 18, paddingBottom: Platform.OS === 'ios' ? 115 : 95 },
-  card: { backgroundColor: '#141417', borderRadius: 20, padding: 18, borderWidth: 1, borderColor: '#27272a', marginBottom: 14 },
+  card: { backgroundColor: '#121418', borderRadius: 20, padding: 18, borderWidth: 1, borderColor: '#27272a', marginBottom: 14 },
   cardTitle: { color: '#ffffff', fontSize: 16, fontWeight: 'bold', marginBottom: 10 },
-  gaugeCircle: { width: 160, height: 160, borderRadius: 80, borderWidth: 8, borderColor: '#a3e635', alignSelf: 'center', alignItems: 'center', justifyContent: 'center', marginVertical: 12, backgroundColor: '#09090b' },
+  gaugeCircle: { width: 160, height: 160, borderRadius: 80, borderWidth: 8, borderColor: '#4ade80', alignSelf: 'center', alignItems: 'center', justifyContent: 'center', marginVertical: 12, backgroundColor: '#0a0b0d' },
   gaugeNumber: { color: '#ffffff', fontSize: 38, fontWeight: '900' },
   gaugeLabel: { color: '#a1a1aa', fontSize: 12 },
-  gaugeStatus: { color: '#a3e635', fontSize: 10, fontWeight: 'bold', marginTop: 4 },
-  neonBtn: { backgroundColor: '#a3e635', paddingVertical: 14, borderRadius: 14, alignItems: 'center', marginTop: 8, width: '100%' },
+  gaugeStatus: { color: '#4ade80', fontSize: 10, fontWeight: 'bold', marginTop: 4 },
+  neonBtn: { backgroundColor: '#4ade80', paddingVertical: 14, borderRadius: 14, alignItems: 'center', marginTop: 8, width: '100%' },
   neonBtnText: { color: '#000000', fontWeight: '900', fontSize: 14 },
-  workoutFocus: { color: '#a3e635', fontSize: 18, fontWeight: '800', marginBottom: 4 },
+  workoutFocus: { color: '#4ade80', fontSize: 18, fontWeight: '800', marginBottom: 4 },
   subText: { color: '#a1a1aa', fontSize: 12, marginTop: 2 },
-  timerBox: { alignItems: 'center', backgroundColor: '#09090b', padding: 20, borderRadius: 16 },
+  timerBox: { alignItems: 'center', backgroundColor: '#0a0b0d', padding: 20, borderRadius: 16 },
   bigTimer: { color: '#ffffff', fontSize: 48, fontWeight: '900', letterSpacing: 2, marginBottom: 10 },
   vsRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: 10 },
-  photoBox: { width: '42%', height: 100, backgroundColor: '#09090b', borderRadius: 14, borderWidth: 1, borderColor: '#27272a', alignItems: 'center', justifyContent: 'center' },
-  vsText: { color: '#a3e635', fontWeight: '900', fontSize: 16 },
-  neonText: { color: '#a3e635', fontSize: 13, fontWeight: 'bold', textAlign: 'center' },
+  photoBox: { width: '42%', height: 100, backgroundColor: '#0a0b0d', borderRadius: 14, borderWidth: 1, borderColor: '#27272a', alignItems: 'center', justifyContent: 'center' },
+  vsText: { color: '#4ade80', fontWeight: '900', fontSize: 16 },
+  neonText: { color: '#4ade80', fontSize: 13, fontWeight: 'bold', textAlign: 'center' },
 
   bottomNav: {
     flexDirection: 'row',
     justifyContent: 'space-around',
     alignItems: 'center',
-    backgroundColor: '#111113',
+    backgroundColor: '#111317',
     borderTopWidth: 1,
     borderTopColor: '#27272a',
     paddingTop: 10,
@@ -649,8 +573,8 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   navItem: { alignItems: 'center', justifyContent: 'center', paddingVertical: 6, paddingHorizontal: 10, borderRadius: 12, minWidth: 62 },
-  navItemActive: { backgroundColor: '#1e2914' },
+  navItemActive: { backgroundColor: '#1e2923' },
   navIcon: { fontSize: 17, marginBottom: 2 },
   navText: { color: '#71717a', fontSize: 11, fontWeight: 'bold' },
-  navTextActive: { color: '#a3e635' },
+  navTextActive: { color: '#4ade80' },
 });
