@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+﻿import React, { useState, useEffect, useRef } from 'react';
 import { StyleSheet, Text, View, ScrollView, TouchableOpacity, StatusBar, Alert, Linking, Platform, Animated } from 'react-native';
 import * as Speech from 'expo-speech';
 import Svg, { Circle, Line, Rect, G, Defs, LinearGradient, Stop, Path, Ellipse, RadialGradient } from 'react-native-svg';
@@ -311,7 +311,7 @@ export default function App() {
           <TouchableOpacity style={styles.getStartedBtn} onPress={() => setStarted(true)}>
             <Text style={styles.getStartedText}>GET STARTED  &gt;</Text>
           </TouchableOpacity>
-          <Text style={styles.footerCredit}>Powered by RoyerGym Tech • Version 3.5</Text>
+          <Text style={styles.footerCredit}>Powered by Tejas IT Soft • v1.0.0 | All Rights Reserved © 2026</Text>
         </View>
       </View>
     );

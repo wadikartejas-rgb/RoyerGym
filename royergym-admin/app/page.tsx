@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import React, { useState } from "react";
 
 type Role = "OWNER" | "MANAGER" | "TRAINER" | null;
@@ -198,7 +198,7 @@ export default function RoyerGymEnterprisePortal() {
               </div>
             </div>
 
-            <p className="text-[11px] text-zinc-500 mt-6">EST. 2026 • PREMIUM FITNESS CLUB AUTOMATION</p>
+            <p className="text-[11px] text-zinc-500 mt-6">Powered by Tejas IT Soft • v1.0.0 | All Rights Reserved © 2026</p>
           </div>
 
           {/* Right: Interactive Role Demo Cards */}
@@ -513,7 +513,7 @@ export default function RoyerGymEnterprisePortal() {
             ))}
           </div>
         )}
-      </main>
+      <footer className="mt-10 pt-4 border-t border-zinc-800/60 text-center text-xs text-zinc-400">Powered by Tejas IT Soft • v1.0.0 | All Rights Reserved © 2026</footer></main>
     </div>
   );
 }
